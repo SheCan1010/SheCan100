@@ -807,7 +807,7 @@ let cache = null;
 const BAK_PATH = DB_PATH + ".bak";
 const BAK_EVERY_MS = 3 * 60 * 1000;
 let lastBakAt = 0;
-const recovery = { status: "ok", note: "", at: null };
+const recovery = { status: "ok", note: "", at: null, writeError: "" };
 
 function stripJunk(text) {
   // BOM, אפסים בסוף (קורה אחרי נפילת דיסק), רווחים
@@ -876,7 +876,7 @@ function recoverFromCorrupt(err) {
   let rawText = "";
   try { rawText = fs.readFileSync(DB_PATH, "utf8"); } catch (e) {}
   // 1) שומרים את הפגום בצד - לעולם לא מוחקים
-  try { fs.writeFileSync(path.join(DATA_DIR, "db.corrupt-" + ts + ".json"), rawText, "utf8"); } catch (e) {}
+  if (freeBytes() > rawText.length * 3 + 30 * 1024 * 1024) { try { fs.writeFileSync(path.join(DATA_DIR, "db.corrupt-" + ts + ".json"), rawText, "utf8"); } catch (e) {} }
   console.error("[db] db.json פגום (" + (err && err.message) + ") - מנסה לשחזר. עותק של הפגום נשמר ב-db.corrupt-" + ts + ".json");
   const candidates = [];
   const repaired = repairTruncatedJson(rawText);
@@ -959,13 +959,22 @@ function load() {
   return cache;
 }
 
+function freeBytes() {
+  try { const st = fs.statfsSync(DATA_DIR); return st.bavail * st.bsize; } catch (e) { return Infinity; }
+}
+
+// update153: דיסק מלא (ENOSPC) הוא מה שחתך את db.json מלכתחילה. עכשיו: גיבויים רק כשיש מקום
+// פנוי מספיק, כשל כתיבה לא מפיל את האתר (db.json הקודם נשאר שלם בזכות הכתיבה האטומית), והמצב
+// מדווח ב-/deploy-check.
 function save() {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const json = JSON.stringify(cache, null, 2);
+  const need = Buffer.byteLength(json, "utf8");
   const tmpPath = DB_PATH + ".tmp";
+  const roomForBackups = freeBytes() > need * 4 + 30 * 1024 * 1024;
   // גיבוי מתגלגל של הגרסה השלמה הקודמת (db.json תמיד שלם כי נכתב אטומית) - עד פעם ב-3 דקות
   const now = Date.now();
-  if (now - lastBakAt > BAK_EVERY_MS && fs.existsSync(DB_PATH)) {
+  if (roomForBackups && now - lastBakAt > BAK_EVERY_MS && fs.existsSync(DB_PATH)) {
     try {
       fs.copyFileSync(DB_PATH, BAK_PATH);
       lastBakAt = now;
@@ -973,19 +982,60 @@ function save() {
       const dailyPath = path.join(DATA_DIR, "db.daily-" + day + ".json");
       if (!fs.existsSync(dailyPath)) {
         fs.copyFileSync(DB_PATH, dailyPath);
-        for (const old of listDailyBackups().slice(7)) { try { fs.unlinkSync(path.join(DATA_DIR, old)); } catch (e) {} }
+        for (const old of listDailyBackups().slice(3)) { try { fs.unlinkSync(path.join(DATA_DIR, old)); } catch (e) {} }
       }
     } catch (e) { console.error("[db] backup failed:", e.message); }
   }
   // כתיבה אטומית: זמני -> fsync -> rename
-  const fd = fs.openSync(tmpPath, "w");
   try {
-    fs.writeFileSync(fd, json, "utf8");
-    try { fs.fsyncSync(fd); } catch (e) {}
-  } finally {
-    fs.closeSync(fd);
+    const fd = fs.openSync(tmpPath, "w");
+    try {
+      fs.writeFileSync(fd, json, "utf8");
+      try { fs.fsyncSync(fd); } catch (e) {}
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(tmpPath, DB_PATH);
+    recovery.writeError = "";
+  } catch (e) {
+    try { fs.unlinkSync(tmpPath); } catch (e2) {}
+    recovery.writeError = (e && e.code ? e.code + ": " : "") + (e && e.message) + " @ " + new Date().toISOString();
+    console.error("[db] SAVE FAILED - " + recovery.writeError + " (הנתונים נשארו בזיכרון; db.json הקודם לא נפגע)");
   }
-  fs.renameSync(tmpPath, DB_PATH);
+}
+
+// דוח מקום בדיסק ל-/deploy-check: כמה פנוי, ומה תופס מקום בתיקיית הנתונים
+function diskReport() {
+  const lines = [];
+  try {
+    const st = fs.statfsSync(DATA_DIR);
+    const mb = (n) => (n / 1048576).toFixed(1) + "MB";
+    lines.push("דיסק: סה\"כ " + mb(st.blocks * st.bsize) + ", פנוי " + mb(st.bavail * st.bsize));
+  } catch (e) { lines.push("דיסק: לא ניתן לבדוק (" + e.message + ")"); }
+  const walk = (dir, acc) => {
+    let ents = [];
+    try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return acc; }
+    for (const en of ents) {
+      const f = path.join(dir, en.name);
+      if (en.isDirectory()) walk(f, acc);
+      else { try { acc.push([f, fs.statSync(f).size]); } catch (e) {} }
+    }
+    return acc;
+  };
+  const all = walk(DATA_DIR, []);
+  const mb = (n) => (n / 1048576).toFixed(1) + "MB";
+  const byTop = {};
+  for (const [f, sz] of all) {
+    const rel = path.relative(DATA_DIR, f).split(path.sep);
+    const k = rel.length > 1 ? rel[0] + "/" : rel[0];
+    byTop[k] = byTop[k] || { n: 0, sz: 0 };
+    byTop[k].n++; byTop[k].sz += sz;
+  }
+  lines.push("תוכן תיקיית הנתונים (" + DATA_DIR + "):");
+  for (const [k, v] of Object.entries(byTop).sort((x, y) => y[1].sz - x[1].sz).slice(0, 25)) lines.push("  - " + k + " : " + v.n + " קבצים, " + mb(v.sz));
+  lines.push("הקבצים הגדולים ביותר:");
+  for (const [f, sz] of all.sort((x, y) => y[1] - x[1]).slice(0, 8)) lines.push("  - " + path.relative(DATA_DIR, f) + " : " + mb(sz));
+  return lines.join("\n");
 }
 
 function nextId(kind) {
@@ -1001,4 +1051,4 @@ function nextId(kind) {
   return id;
 }
 
-module.exports = { load, save, nextId, DB_PATH, recovery };
+module.exports = { load, save, nextId, DB_PATH, recovery, diskReport };
