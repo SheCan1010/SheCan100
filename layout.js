@@ -424,7 +424,6 @@ function nav(session, opts) {
             <summary class="nav-link">עוד ▾</summary>
             <div class="sc-more-menu">
               <a href="/jobs">💼 דרושות</a>
-              <a href="/magazine">מגזין SheCan</a>
               <a href="/patternmakers">✂️ מודליסטיות</a>
               <a href="/about">מי אנחנו</a>
             </div>
@@ -441,7 +440,6 @@ function nav(session, opts) {
         <a href="/deals">🎁 ${NFN ? "הטבות" : "הטבות SheCan"}</a>
         ${NFN ? "" : `<a href="/jobs">💼 דרושות</a>`}
         ${NFN ? `<a href="/about">אודות</a>` : `<a href="/stories">SheCan Stories</a>
-        <a href="/magazine">מגזין SheCan</a>
         <a href="/influencers">${pluralName}</a>
         <a href="/community">👥 קהילת SheCan${communityBadge}</a>
         <a href="/arena">🥊 הזירה${arenaBadge}</a>
