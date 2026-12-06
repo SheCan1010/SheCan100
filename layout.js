@@ -413,18 +413,24 @@ function nav(session, opts) {
         <button type="button" class="sc-burger" id="scBurger" aria-label="תפריט" aria-expanded="false" aria-controls="scMobileMenu" onclick="scToggleMobileMenu()">☰</button>
         <a href="/" class="brand sc-brand" aria-label="SheCan - דף הבית">${brandInner}<span class="sc-bsd">בס"ד</span></a>
         <nav class="main-nav sc-main-nav" aria-label="ניווט ראשי">
-          <a class="nav-link" href="/">דף הבית</a>
+          ${NFN ? `<a class="nav-link" href="/">דף הבית</a>` : ""}
           <a class="nav-link" href="/search"><span>חיפוש</span><span aria-hidden="true" style="color:var(--rose-dark);">🔍</span></a>
           <a class="nav-link" href="/deals">הטבות</a>
-          ${NFN ? `<a class="nav-link" href="/about">אודות</a>` : `<a class="nav-link" href="/stories">Stories</a>
-          <a class="nav-link nav-link-community" href="/community">קהילה${communityBadge}</a>
-          <a class="nav-link nav-link-arena" href="/arena">🥊 הזירה${arenaBadge}</a>
-          <a class="nav-link" href="/influencers">${pluralName}</a>
+          ${NFN ? `<a class="nav-link" href="/about">אודות</a>` : `<details class="sc-more sc-more-community">
+            <summary class="nav-link nav-link-community">קהילה ▾${communityBadge}${arenaBadge}</summary>
+            <div class="sc-more-menu">
+              <a href="/community">👥 קהילת SheCan${communityBadge}</a>
+              <a href="/stories">SheCan Stories</a>
+              <a href="/arena">🥊 הזירה${arenaBadge}</a>
+              <a href="/riddle">❓ החידה השבועית</a>
+            </div>
+          </details>
           <details class="sc-more">
             <summary class="nav-link">עוד ▾</summary>
             <div class="sc-more-menu">
-              <a href="/jobs">💼 דרושות</a>
+              <a href="/influencers">${pluralName}</a>
               <a href="/patternmakers">✂️ מודליסטיות</a>
+              <a href="/jobs">💼 דרושות</a>
               <a href="/about">מי אנחנו</a>
             </div>
           </details>`}
@@ -438,15 +444,20 @@ function nav(session, opts) {
         <a href="/">🏠 דף הבית</a>
         <a href="/search">🔍 חיפוש</a>
         <a href="/deals">🎁 ${NFN ? "הטבות" : "הטבות SheCan"}</a>
-        ${NFN ? "" : `<a href="/jobs">💼 דרושות</a>`}
-        ${NFN ? `<a href="/about">אודות</a>` : `<a href="/stories">SheCan Stories</a>
-        <a href="/influencers">${pluralName}</a>
+        ${NFN ? `<a href="/about">אודות</a>` : `<div class="sc-mm-label">קהילה</div>
         <a href="/community">👥 קהילת SheCan${communityBadge}</a>
+        <a href="/stories">SheCan Stories</a>
         <a href="/arena">🥊 הזירה${arenaBadge}</a>
-        <a href="/patternmakers">✂️ מודליסטיות</a>`}
+        <a href="/riddle">❓ החידה השבועית</a>
+        <div class="sc-mm-label">עוד</div>
+        <a href="/influencers">${pluralName}</a>
+        <a href="/patternmakers">✂️ מודליסטיות</a>
+        <a href="/jobs">💼 דרושות</a>
+        <a href="/about">מי אנחנו</a>`}
         ${(NFN && !nfAccountsOn) ? "" : `<a href="/join">📣 פרסמי את העסק שלך</a>
         <div class="sc-mobile-menu-account">${rightFirst}${right}</div>`}
-        <button type="button" class="sc-mobile-menu-a11y" onclick="scToggleMobileMenu(false);scA11yTogglePanel();">♿ נגישות</button>
+        ${NFN ? "" : `<a href="/support" class="sc-mobile-menu-support">🎧 תמיכה</a>`}
+        <button type="button" class="sc-mobile-menu-a11y" onclick="scToggleMobileMenu(false);scA11yTogglePanel();">${NFN ? "♿ נגישות" : "♿ עזרה ונגישות"}</button>
       </div>
     </header>
     ${dealsTickerHtml()}
@@ -1487,6 +1498,7 @@ form .field{margin-bottom:6px;}
   .sc-mobile-menu:not([hidden]){display:flex;flex-direction:column;background:var(--white);border-top:1px solid #e5ddd0;padding:6px 14px 12px;max-height:calc(100vh - 150px);overflow:auto;}
   .sc-mobile-menu a,.sc-mobile-menu button{display:block;padding:8px 6px;font-size:14.5px;font-weight:700;color:var(--dark);border:0;border-bottom:1px solid #f0e8de;background:none;text-align:right;font-family:inherit;cursor:pointer;width:100%;}
   .sc-mobile-menu-account{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px;}
+  .sc-mm-label{padding:10px 6px 2px;font-size:12.5px;font-weight:800;color:var(--rose-dark);letter-spacing:.3px;}
   .sc-mobile-menu-account a{width:auto;border:1px solid #e1d6c9;border-radius:9px;padding:7px 12px;font-size:14px;}
   .sc-bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:650;background:var(--white);border-top:1px solid #e5ddd0;box-shadow:0 -3px 14px rgba(0,0,0,.1);padding:4px 4px calc(5px + env(safe-area-inset-bottom));justify-content:space-around;}
   .sc-bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:800;color:var(--gray);line-height:1.25;padding:2px 0;}
@@ -4046,15 +4058,15 @@ function scToggleMobileMenu(force){
 }
 (function(){
   document.addEventListener("click", function(e){
-    var more = document.querySelector(".sc-more[open]");
-    if (more && !more.contains(e.target)) more.removeAttribute("open");
+    var mores = document.querySelectorAll(".sc-more[open]");
+    for (var mi = 0; mi < mores.length; mi++) { if (!mores[mi].contains(e.target)) mores[mi].removeAttribute("open"); }
     var menu = document.getElementById("scMobileMenu");
     if (menu && !menu.hidden && !menu.contains(e.target) && !(e.target.closest && e.target.closest("#scBurger"))) scToggleMobileMenu(false);
   });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape") {
-      var more = document.querySelector(".sc-more[open]");
-      if (more) more.removeAttribute("open");
+      var mores2 = document.querySelectorAll(".sc-more[open]");
+      for (var mj = 0; mj < mores2.length; mj++) mores2[mj].removeAttribute("open");
       scToggleMobileMenu(false);
     }
   });
@@ -4073,10 +4085,11 @@ function scToggleMobileMenu(force){
 })();
 </script>
 <div class="sc-a11y-widget">
-  <button type="button" id="scA11yToggleBtn" class="sc-a11y-toggle" onclick="scA11yTogglePanel()" aria-haspopup="true" aria-expanded="false" aria-controls="scA11yPanel" aria-label="אפשרויות נגישות">
+  <button type="button" id="scA11yToggleBtn" class="sc-a11y-toggle" onclick="scA11yTogglePanel()" aria-haspopup="true" aria-expanded="false" aria-controls="scA11yPanel" aria-label="${NF ? "אפשרויות נגישות" : "עזרה ונגישות"}">
     <span aria-hidden="true">♿</span>
   </button>
   <div id="scA11yPanel" class="sc-a11y-panel" style="display:none;" role="region" aria-label="אפשרויות נגישות">
+    ${NF ? "" : `<a href="/support" class="sc-a11y-row-btn" style="display:block;text-align:center;text-decoration:none;font-weight:800;">🎧 לתמיכה: דברי איתנו</a>`}
     <div id="scA11yFontLabel" style="font-weight:700;margin-bottom:6px;">גודל טקסט: 100%</div>
     <div style="display:flex;gap:8px;margin-bottom:12px;">
       <button type="button" onclick="scA11yFont(-1)" aria-label="הקטני טקסט">א-</button>
@@ -4090,12 +4103,6 @@ function scToggleMobileMenu(force){
   </div>
 </div>
 <div class="sc-signature" aria-hidden="true"><img src="/signature.svg?v=2" alt="" width="66" height="19" /></div>
-${NF ? "" : `<div class="sc-support-widget sc-support-collapsed">
-  <a href="/support" class="sc-support-widget-btn" aria-label="לתמיכה לחצי כאן"><span class="sc-support-icon" aria-hidden="true">🎧</span><span class="sc-support-label">לתמיכה לחצי כאן</span></a>
-</div>
-<script>
-(function(){ setTimeout(function(){ var w=document.querySelector(".sc-support-widget"); if(w) w.classList.add("sc-support-collapsed"); }, 6000); })();
-</script>`}
 </body>
 </html>`;
   // מצב נטפרי: מסירים לגמרי את קוד החלון הקופץ של הכרטיסים (iframe וכו') - הוא לא פעיל שם ולא צריך להופיע בקוד.
