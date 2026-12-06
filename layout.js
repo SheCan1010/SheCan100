@@ -405,10 +405,36 @@ function nav(session, opts) {
   if (session && session.role === "customer") { myHref = "/account"; myLabel = "האזור שלי"; }
   else if (session && (session.role === "freelancer" || session.role === "influencer")) { myHref = "/freelancer-dashboard"; myLabel = "האזור שלי"; }
   else if (session && session.role === "admin") { myHref = "/admin"; myLabel = "ניהול"; }
+  const mobileMenuHtml = `<div class="sc-mobile-menu" id="scMobileMenu" hidden>
+        <a href="/">🏠 דף הבית</a>
+        <a href="/search">🔍 חיפוש</a>
+        <a href="/deals">🎁 ${NFN ? "הטבות" : "הטבות SheCan"}</a>
+        ${NFN ? `<a href="/about">אודות</a>` : `<div class="sc-mm-label">קהילה</div>
+        <a href="/community">👥 קהילת SheCan${communityBadge}</a>
+        <a href="/stories">SheCan Stories</a>
+        <a href="/arena">🥊 הזירה${arenaBadge}</a>
+        <a href="/riddle">❓ החידה השבועית</a>
+        <div class="sc-mm-label">עוד</div>
+        <a href="/influencers">${pluralName}</a>
+        <a href="/patternmakers">✂️ מודליסטיות</a>
+        <a href="/jobs">💼 דרושות</a>
+        <a href="/about">מי אנחנו</a>`}
+        ${(NFN && !nfAccountsOn) ? "" : `<a href="/join">📣 פרסמי את העסק שלך</a>
+        <div class="sc-mobile-menu-account">${rightFirst}${right}</div>`}
+        ${NFN ? "" : `<a href="/support" class="sc-mobile-menu-support">🎧 תמיכה</a>`}
+        <button type="button" class="sc-mobile-menu-a11y" onclick="scToggleMobileMenu(false);scA11yTogglePanel();">${NFN ? "♿ נגישות" : "♿ עזרה ונגישות"}</button>
+      </div>`;
   return `
   ${isHome && (NFN ? settings.netfreeTopBannerDataUri : settings.topBannerDataUri) ? `<div class="top-banner-wrap"><a href="/" aria-label="חזרה לדף הבית"><img src="${esc(NFN ? settings.netfreeTopBannerDataUri : settings.topBannerDataUri)}" alt="${NFN ? esc(nfBrand) : "SheCan"}" class="top-banner" /></a></div>` : ""}
-  <div class="site-header-sticky" id="scStickyHeader">
-    <header class="site-header" role="banner" id="scSiteHeader">
+  <div class="site-header-sticky${NFN ? "" : " sc-h3-wrap"}" id="scStickyHeader">
+    ${NFN ? "" : `<header class="site-header sc-h3" role="banner" id="scSiteHeader">
+      <div class="container sc-h3-inner">
+        <a href="/" class="sc-h3-brand" aria-label="SheCan - דף הבית">${settings.siteLogoDataUri ? `<img src="${settings.siteLogoDataUri}" alt="SheCan" class="sc-h3-logo" />` : `<span class="sc-h3-wordmark">SheCan<span aria-hidden="true">.</span></span>`}<span class="sc-bsd">בס"ד</span></a>
+        <button type="button" class="sc-h3-menu" id="scBurger" aria-label="תפריט" aria-expanded="false" aria-controls="scMobileMenu" onclick="scToggleMobileMenu()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        ${mobileMenuHtml}
+      </div>
+    </header>`}
+    ${NFN ? `<header class="site-header" role="banner" id="scSiteHeader">
       <div class="container header-inner sc-hdr">
         <button type="button" class="sc-burger" id="scBurger" aria-label="תפריט" aria-expanded="false" aria-controls="scMobileMenu" onclick="scToggleMobileMenu()">☰</button>
         <a href="/" class="brand sc-brand" aria-label="SheCan - דף הבית">${brandInner}<span class="sc-bsd">בס"ד</span></a>
@@ -440,30 +466,12 @@ function nav(session, opts) {
           <span class="sc-account-links">${rightFirst}${right}</span>
         </nav>`}
       </div>
-      <div class="sc-mobile-menu" id="scMobileMenu" hidden>
-        <a href="/">🏠 דף הבית</a>
-        <a href="/search">🔍 חיפוש</a>
-        <a href="/deals">🎁 ${NFN ? "הטבות" : "הטבות SheCan"}</a>
-        ${NFN ? `<a href="/about">אודות</a>` : `<div class="sc-mm-label">קהילה</div>
-        <a href="/community">👥 קהילת SheCan${communityBadge}</a>
-        <a href="/stories">SheCan Stories</a>
-        <a href="/arena">🥊 הזירה${arenaBadge}</a>
-        <a href="/riddle">❓ החידה השבועית</a>
-        <div class="sc-mm-label">עוד</div>
-        <a href="/influencers">${pluralName}</a>
-        <a href="/patternmakers">✂️ מודליסטיות</a>
-        <a href="/jobs">💼 דרושות</a>
-        <a href="/about">מי אנחנו</a>`}
-        ${(NFN && !nfAccountsOn) ? "" : `<a href="/join">📣 פרסמי את העסק שלך</a>
-        <div class="sc-mobile-menu-account">${rightFirst}${right}</div>`}
-        ${NFN ? "" : `<a href="/support" class="sc-mobile-menu-support">🎧 תמיכה</a>`}
-        <button type="button" class="sc-mobile-menu-a11y" onclick="scToggleMobileMenu(false);scA11yTogglePanel();">${NFN ? "♿ נגישות" : "♿ עזרה ונגישות"}</button>
-      </div>
-    </header>
+      ${mobileMenuHtml}
+    </header>` : ""}
     ${dealsTickerHtml()}
   </div>
-  ${opts.catBar ? catBarHtml(d) : ""}
-  <nav class="sc-bottom-nav" id="scBottomNav" aria-label="ניווט תחתון">
+  ${(opts.catBar && NFN) ? catBarHtml(d) : ""}
+  <nav class="sc-bottom-nav${(isHome && !NFN) ? " sc-bn-home" : ""}" id="scBottomNav" aria-label="ניווט תחתון">
     <a href="/search" data-bn="/search"><span aria-hidden="true">🔍</span>חיפוש</a>
     <a href="/deals" data-bn="/deals"><span aria-hidden="true">🎁</span>הטבות</a>
     ${NFN ? `<a href="/about" data-bn="/about"><span aria-hidden="true">ℹ️</span>אודות</a>` : `<a href="/community" data-bn="/community"><span aria-hidden="true">👥</span>קהילה</a>`}
@@ -1426,74 +1434,80 @@ form .field{margin-bottom:6px;}
 .sc-fold>summary::after{content:" ▾";}
 .sc-fold[open]>summary::after{content:" ▴";}
 .sc-fold[open]>summary{margin-bottom:10px;}
-/* ===== (update164) דף הבית החדש - קליל, בסגנון "סי שף" (חיפוש מיד, כרטיסים רכים, ציורי רקע עדינים) ===== */
-.sc-home2{position:relative;isolation:isolate;max-width:760px;margin:0 auto;padding:6px 0 34px;}
-.sc-home2::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1160px;margin-left:-580px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1160' height='700' viewBox='0 0 1160 700' fill='none' stroke='%23E2D4C8' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(22 60) rotate(-14) scale(3.4)'><path d='M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z'/><path d='M16 10h2a2.5 2.5 0 0 1 0 5h-2'/><path d='M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3'/></g><g transform='translate(1040 190) rotate(12) scale(3.2)'><path d='M12 21s-7-4.6-9.2-9.1C1.2 8.6 3 5 6.3 5c2 0 3.4 1.2 4.2 2.6h3C14.3 6.2 15.7 5 17.7 5 21 5 22.8 8.6 21.2 11.9 19 16.4 12 21 12 21z'/></g><g transform='translate(30 350) rotate(8) scale(3.3)'><circle cx='12' cy='12' r='2.2'/><circle cx='12' cy='6' r='3'/><circle cx='17.2' cy='9' r='3'/><circle cx='17.2' cy='15' r='3'/><circle cx='12' cy='18' r='3'/><circle cx='6.8' cy='15' r='3'/><circle cx='6.8' cy='9' r='3'/></g><g transform='translate(1040 520) rotate(-10) scale(3)'><circle cx='6' cy='6' r='2.5'/><circle cx='6' cy='18' r='2.5'/><path d='M8 7.5L20 17M8 16.5L20 7'/></g></svg>") repeat-y center top/1160px 700px;}
-.sc-h2-hero{background:#fff;border:2.5px solid #D9BFB5;border-radius:30px;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 7.5px #EBDDD4,0 14px 34px rgba(138,100,86,.10);padding:34px 26px 26px;text-align:center;max-width:660px;margin:18px auto 0;}
-.sc-h2-title{margin:0;font-size:42px;line-height:1.15;font-weight:800;color:#7A5F55;letter-spacing:0;}
-.sc-h2-sub{margin:6px 0 18px;color:#6B6C64;font-size:17px;}
-.sc-h2-hero .search-box.sc-s-bar{max-width:none;}
-.sc-h2-hero .sc-s-pill{background:#FBF8F4;border:2px solid #D9BFB5;box-shadow:none;}
-.sc-h2-hero .sc-s-gobtn{background:linear-gradient(#9B7266,#76594E);box-shadow:0 3px 0 #5A443B;}
-.sc-h2-hero .sc-s-gobtn:hover{background:linear-gradient(#8f6659,#6c5147);}
-.sc-h2-hero .sc-s-pills{margin-top:12px;}
-.sc-h2-or{margin:14px 0 10px;font-size:16px;color:#6B6C64;}
-.sc-h2-cta{display:block;padding:14px 20px;border-radius:999px;font-size:20px;background:#fff7f0;border:2px solid #cfa193;color:#8a5240 !important;font-weight:800;text-decoration:none !important;box-shadow:0 4px 0 #E2C3B7;}
-.sc-h2-cta:hover{background:#fff1e6;}
-.sc-h2-how{display:inline-block;margin-top:14px;font-size:15.5px;color:#7A5F55;}
+/* ===== (update165) האתר בסגנון "סי שף": כותרת נקייה (לוגו בימין + עיגול תפריט), ברכה, משפט השראה ועיגולי ניווט ===== */
+.site-header-sticky.sc-h3-wrap{position:static;}
+.site-header.sc-h3{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;box-shadow:none;position:relative;z-index:20;}
+.sc-h3-inner{position:relative;display:flex;align-items:center;justify-content:space-between;padding:14px 22px 6px;max-width:1200px;}
+.sc-h3-brand{display:flex;align-items:center;gap:8px;}
+.sc-h3-logo{height:54px;max-width:220px;object-fit:contain;display:block;}
+.sc-h3-wordmark{font-family:"Rubik","Heebo",sans-serif;font-size:38px;font-weight:800;color:#A67D72;letter-spacing:-.5px;line-height:1;}
+.sc-h3-wordmark span{color:#5D5E56;}
+.sc-h3-menu{width:48px;height:48px;padding:0;border-radius:50%;background:#fff;border:2.5px solid #C9A9A0;color:#A67D72;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4.5px #EBDDD4;}
+.sc-h3-menu:hover{background:#fff7f0;}
+.sc-h3 .sc-mobile-menu:not([hidden]){display:flex;flex-direction:column;position:absolute;top:calc(100% - 2px);left:22px;width:270px;max-height:calc(100vh - 140px);overflow:auto;background:#fff;border:2px solid #E6DDD5;border-radius:22px;box-shadow:0 14px 34px rgba(138,100,86,.18);padding:8px 14px 12px;z-index:60;}
+.sc-h3 .sc-mobile-menu a,.sc-h3 .sc-mobile-menu button{display:block;padding:9px 6px;font-size:15.5px;font-weight:700;color:var(--dark);border:0;border-bottom:1px solid #f0e8de;background:none;text-align:right;font-family:inherit;cursor:pointer;width:100%;}
+.sc-h3 .sc-mobile-menu-account{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px;}
+.sc-h3 .sc-mobile-menu-account a{width:auto;border:1px solid #e1d6c9;border-radius:12px;padding:7px 12px;font-size:14px;}
+.sc-h3 .sc-mm-label{padding:10px 6px 2px;font-size:12.5px;font-weight:800;color:var(--rose-dark);}
+.sc-bn-home{display:none !important;}
+.sc-home2{max-width:760px;margin:0 auto;padding:6px 0 34px;}
+.sc-h3-band{background:rgba(255,255,255,.72);border-radius:26px;padding:22px 16px 18px;text-align:center;margin:6px auto 0;max-width:700px;}
+.sc-h3-greet{margin:0;font-size:32px;font-weight:700;color:#A67D72;line-height:1.2;}
+.sc-h3-ask{margin:4px 0 0;font-size:21px;font-weight:500;color:#8F7770;letter-spacing:0;}
+.sc-h3-quote{max-width:560px;margin:22px auto 0;padding:0 14px;text-align:center;position:relative;}
+.sc-h3-quote::before,.sc-h3-quote::after{font-family:Georgia,serif;font-size:54px;line-height:.6;color:#DDC3BB;position:absolute;}
+.sc-h3-quote::before{content:"\\201D";top:4px;right:-6px;}
+.sc-h3-quote::after{content:"\\201C";bottom:30px;left:-6px;}
+.sc-h3-quote blockquote{margin:0;}
+.sc-h3-quote p{margin:0;font-size:21px;line-height:1.55;color:#7A6B66;font-weight:300;}
+.sc-h3-quote figcaption{margin-top:8px;font-size:14.5px;}
+.sc-h3-quote figcaption a{color:#A67D72;font-weight:600;}
+.sc-h3-quote .weekly-tip-like{position:static;margin-top:8px;}
+.sc-h3-circles{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 24px;margin:28px auto 6px;max-width:440px;}
+.sc-h3-c{display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;text-decoration:none;color:#8F6F68;}
+.sc-h3-ring{width:100px;height:100px;border-radius:50% 48% 52% 50% / 49% 52% 48% 51%;background:#fff;color:#B08478;display:flex;align-items:center;justify-content:center;border:4px solid #C3A199;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6.5px #EBDDD4,0 6px 14px rgba(138,100,86,.10);transition:transform .15s ease;}
+.sc-h3-c:nth-child(even) .sc-h3-ring{border-radius:48% 52% 50% 50% / 52% 48% 51% 49%;}
+.sc-h3-c:hover .sc-h3-ring{transform:translateY(-3px) rotate(-2deg);}
+.sc-h3-clabel{font-size:17px;font-weight:600;text-align:center;line-height:1.2;}
+.sc-h3-c-cta .sc-h3-ring{background:#fff7f0;border-color:#cfa193;color:#8a5240;box-shadow:inset 0 0 0 5px #fff7f0,inset 0 0 0 6.5px #EBCFC3,0 4px 0 #E2C3B7,0 8px 16px rgba(138,100,86,.12);}
+.sc-h3-c-cta .sc-h3-clabel{color:#8a5240;font-weight:800;}
+.sc-h3-search{background:#fff;border:2.5px solid #D9BFB5;border-radius:30px;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 7.5px #EBDDD4,0 14px 34px rgba(138,100,86,.10);padding:22px 22px 16px;max-width:660px;margin:26px auto 0;scroll-margin-top:20px;}
+.sc-h3-search .search-box.sc-s-bar{max-width:none;margin:0;}
+.sc-h3-search .sc-s-pill{background:#FBF8F4;border:2px solid #D9BFB5;box-shadow:none;}
+.sc-h3-search .sc-s-gobtn{background:linear-gradient(#9B7266,#76594E);box-shadow:0 3px 0 #5A443B;}
+.sc-h3-search .sc-s-gobtn:hover{background:linear-gradient(#8f6659,#6c5147);}
+.sc-h3-search .sc-s-pills{margin-top:12px;}
 .sc-h2-sec{margin:34px auto 0;max-width:700px;}
 .sc-h2-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px;}
-.sc-h2-sec h2{margin:0;font-size:26px;font-weight:800;color:#7A5F55;}
-.sc-h2-sec-head a{font-size:15.5px;color:#7A5F55;}
-.sc-h2-deals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-.sc-h2-deal{min-width:0;display:flex;flex-direction:column;gap:4px;background:#fff;border:2px solid #E6DDD5;border-radius:22px;padding:18px 20px;text-decoration:none;color:#3A3B35;box-shadow:0 6px 14px rgba(138,100,86,.07);}
-.sc-h2-deal:hover{border-color:#D9BFB5;}
-.sc-h2-deal-name{font-weight:800;font-size:18px;}
-.sc-h2-deal-text{font-size:15.5px;color:#6B6C64;line-height:1.45;}
-.sc-h2-cats{max-width:700px;margin:22px auto 0;}
-.sc-h2-cats>summary{cursor:pointer;list-style:none;text-align:center;font-weight:800;font-size:15.5px;color:#7A5F55;padding:11px 16px;border:2px solid #E6DDD5;border-radius:999px;background:#fff;}
-.sc-h2-cats>summary::-webkit-details-marker{display:none;}
-.sc-h2-cats>summary::after{content:" ▾";}
-.sc-h2-cats[open]>summary::after{content:" ▴";}
+.sc-h2-sec h2{margin:0;font-size:24px;font-weight:800;color:#7A5F55;}
+.sc-h2-cats,.sc-h2-more{max-width:700px;margin:22px auto 0;}
+.sc-h2-cats>summary,.sc-h2-more>summary{cursor:pointer;list-style:none;text-align:center;font-weight:800;font-size:15.5px;color:#7A5F55;padding:11px 16px;border:2px solid #E6DDD5;border-radius:999px;background:#fff;}
+.sc-h2-cats>summary::-webkit-details-marker,.sc-h2-more>summary::-webkit-details-marker{display:none;}
+.sc-h2-cats>summary::after,.sc-h2-more>summary::after{content:" ▾";}
+.sc-h2-cats[open]>summary::after,.sc-h2-more[open]>summary::after{content:" ▴";}
+.sc-h2-more[open]>summary{margin-bottom:14px;}
 .sc-h2-cats .cat-grid{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
 .sc-h2-cats .cat-card{background:#fff;border:2px solid #E6DDD5;border-radius:18px;padding:12px 6px;font-size:14px;line-height:1.3;text-align:center;box-shadow:none;}
 .sc-h2-cats .cat-icon{display:block;font-size:22px;margin-bottom:2px;}
-.sc-h2-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
-.sc-h2-tiles a{background:#fff;border:2px solid #E6DDD5;border-radius:22px;padding:24px 10px;text-align:center;font-weight:800;font-size:18px;color:#3A3B35;text-decoration:none;}
-.sc-h2-tiles a:hover{border-color:#D9BFB5;background:#FBF8F4;}
-.sc-h2-faq{max-width:640px;}
-.sc-h2-faq h2{text-align:center;margin-bottom:12px;}
-.sc-h2-faq details{background:#fff;border:2px solid #E6DDD5;border-radius:20px;padding:14px 20px;margin-bottom:10px;}
-.sc-h2-faq summary{cursor:pointer;font-weight:700;font-size:17.5px;}
-.sc-h2-faq details p{margin:8px 0 0;font-size:15.5px;color:#6B6C64;line-height:1.55;}
-.sc-h2-faq-all{display:block;text-align:center;margin-top:8px;font-size:15.5px;color:#7A5F55;}
-.sc-h2-more{max-width:700px;margin:30px auto 0;}
-.sc-h2-more>summary{cursor:pointer;list-style:none;text-align:center;font-weight:800;font-size:15px;color:#7A5F55;padding:11px 16px;border:2px solid #E6DDD5;border-radius:999px;background:#fff;}
-.sc-h2-more>summary::-webkit-details-marker{display:none;}
-.sc-h2-more>summary::after{content:" ▾";}
-.sc-h2-more[open]>summary::after{content:" ▴";}
-.sc-h2-more[open]>summary{margin-bottom:14px;}
-.sc-h2-end{text-align:center;margin-top:40px;}
-.sc-h2-btn{display:inline-block;padding:16px 42px;border-radius:999px;background:linear-gradient(#9B7266,#76594E);color:#fff !important;font-size:19px;font-weight:700;text-decoration:none !important;box-shadow:0 4px 0 #5A443B,0 9px 18px rgba(138,100,86,.22),0 1px 0 rgba(255,255,255,.35) inset;}
-.sc-h2-btn:hover{background:linear-gradient(#8f6659,#6c5147);}
-.sc-h2-end-links{margin:16px 0 0;font-size:15px;color:#6B6C64;}
+.sc-h2-end-links{margin:26px 0 0;text-align:center;font-size:15px;color:#6B6C64;}
 .sc-h2-end-links a{color:#7A5F55;}
 @media (max-width:720px){
-  .sc-h2-hero{padding:24px 12px 18px;border-radius:26px;margin-top:10px;}
-  .sc-h2-title{font-size:29px;}
-  .sc-h2-sub{font-size:15.5px;margin-bottom:14px;}
-  .sc-h2-cta{font-size:18px;padding:13px 14px;}
-  .sc-h2-sec{margin-top:28px;}
-  .sc-h2-sec h2{font-size:22px;}
-  .sc-h2-deals{grid-template-columns:1fr;}
-  .sc-h2-deal{padding:15px 18px;}
+  .sc-h3-inner{padding:10px 14px 4px;}
+  .sc-h3-logo{height:44px;}
+  .sc-h3-wordmark{font-size:32px;}
+  .sc-h3-menu{width:44px;height:44px;}
+  .sc-h3 .sc-mobile-menu:not([hidden]){left:10px;width:calc(100vw - 20px);max-width:300px;}
+  .sc-h3-greet{font-size:26px;}
+  .sc-h3-ask{font-size:18px;}
+  .sc-h3-quote p{font-size:18px;}
+  .sc-h3-circles{gap:16px 6px;margin-top:22px;max-width:none;}
+  .sc-h3-c{width:calc(33.33% - 6px);min-width:0;}
+  .sc-h3-ring{width:70px;height:70px;border-width:3.5px;}
+  .sc-h3-ring svg{width:30px;height:30px;}
+  .sc-h3-clabel{font-size:14.5px;}
+  .sc-h3-search{padding:16px 10px 12px;border-radius:26px;}
   .sc-h2-cats .cat-grid{grid-template-columns:repeat(3,1fr);gap:8px;}
-  .sc-h2-tiles{grid-template-columns:repeat(2,1fr);gap:10px;}
-  .sc-h2-tiles a{padding:20px 8px;font-size:16.5px;border-radius:18px;}
-  .sc-home2::before{display:none;}
-  .sc-h2-hero .sc-s-pills{gap:6px;}
-  .sc-h2-hero .sc-s-toggle,.sc-h2-hero .sc-s-pillbtn{flex:0 0 auto;width:auto;}
-  .sc-h2-hero .sc-s-pills .sc-s-toggle span,.sc-h2-hero .sc-s-pillbtn{height:34px;padding:0 11px;font-size:12.5px;}
+  body:has(.sc-bn-home){padding-bottom:0;}
 }
 .tabs{display:flex;gap:10px;margin-bottom:18px;}
 .tab{padding:8px 18px;border-radius:20px;background:var(--white);font-size:14px;}
