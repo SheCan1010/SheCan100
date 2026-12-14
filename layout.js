@@ -374,7 +374,7 @@ function railItems(d, variant) {
     { href: "/stories", label: "סיפור השבוע", icon: "book", rail: true, row: true, rowHref: "__story__" },
     { href: "/riddle", label: "החידה השבועית", icon: "riddle", rail: true, row: true },
     { href: "/influencers", label: pluralName, icon: "star", rail: true },
-    { href: "/jobs", label: "דרושות", icon: "jobs", rail: true },
+    { href: "/jobs", label: "דרושות", icon: "jobs", rail: true, row: true },
     { href: "/about", label: "מי אנחנו", icon: "info", rail: true },
     { href: "/support", label: "תמיכה", icon: "support", rail: true },
   ];
@@ -466,14 +466,14 @@ function nav(session, opts) {
         <a href="/">🏠 דף הבית</a>
         <a href="/search">🔍 חיפוש</a>
         <a href="/deals">🎁 ${NFN ? "הטבות" : "הטבות SheCan"}</a>
-        ${NFN ? `${mode.extraPagesEnabled() ? `<a href="/jobs">💼 דרושות</a><a href="/stories">סיפורי השראה</a>` : ""}<a href="/about">אודות</a>` : `<div class="sc-mm-label">קהילה</div>
+        ${NFN ? `${mode.extraPagesEnabled() ? `<a href="/jobs">💼 דרושות</a><a href="/stories">סיפורי השראה</a>` : ""}<a href="/about">אודות</a>` : `<a href="/jobs">💼 דרושות</a>
+        <a href="/stories">📖 סיפורי השראה</a>
+        <div class="sc-mm-label">קהילה</div>
         <a href="/community">👥 קהילת SheCan${communityBadge}</a>
-        <a href="/stories">SheCan Stories</a>
         <a href="/arena">🥊 הזירה${arenaBadge}</a>
         <a href="/riddle">❓ החידה השבועית</a>
         <div class="sc-mm-label">עוד</div>
         <a href="/influencers">${pluralName}</a>
-        <a href="/jobs">💼 דרושות</a>
         <a href="/about">מי אנחנו</a>`}
         ${NFN ? "" : `<a href="${favHref}">❤️ המועדפות שלי</a>`}
         ${(NFN && !nfAccountsOn) ? "" : `<a href="/join">📣 פרסמי את העסק שלך</a>
@@ -486,7 +486,7 @@ function nav(session, opts) {
   <div class="site-header-sticky${NFN ? "" : " sc-h3-wrap"}" id="scStickyHeader">
     ${NFN ? "" : `<header class="site-header sc-h4" role="banner" id="scSiteHeader">
       <div class="sc-h4-inner">
-        <a href="/" class="sc-h4-brand" aria-label="SheCan - דף הבית"><span class="sc-bsd">בס"ד</span>${(settings.siteLogoDataUri || settings.topBannerDataUri) ? `<img src="${esc(settings.siteLogoDataUri || settings.topBannerDataUri)}" alt="SheCan" class="sc-h4-logo" />` : `<span class="sc-h3-wordmark">SheCan<span aria-hidden="true">.</span></span>`}</a>
+        <a href="/" class="sc-h4-brand" aria-label="SheCan - דף הבית"><span class="sc-bsd">בס"ד</span>${settings.siteLogoDataUri ? `<img src="${esc(settings.siteLogoDataUri)}" alt="SheCan" class="sc-h4-logo" />` : settings.topBannerDataUri ? `<span class="sc-h4-logobox"><img src="${esc(settings.topBannerDataUri)}" alt="SheCan" class="sc-h4-logo" /></span>` : `<span class="sc-h3-wordmark">SheCan<span aria-hidden="true">.</span></span>`}</a>
         <div class="sc-h4-actions">
           <a class="sc-h4-fav" href="${favHref}" aria-label="המועדפות שלי" title="המועדפות שלי">${railIcon("heart", 22)}${favCount ? `<span class="sc-h4-favn">${favCount}</span>` : ""}</a>
           <a class="sc-h4-my" href="${myHref}" title="${myLabel}">${railIcon("user", 22)}<span class="sc-h4-mylabel">${myLabel}</span></a>
@@ -1500,7 +1500,7 @@ form .field{margin-bottom:6px;}
 .site-header.sc-h4{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;box-shadow:none;position:relative;z-index:20;}
 .sc-h3-wordmark{font-family:"Rubik","Heebo",sans-serif;font-size:38px;font-weight:800;color:#A67D72;letter-spacing:-.5px;line-height:1;}
 .sc-h3-wordmark span{color:#5D5E56;}
-.sc-h3-menu{width:48px;height:48px;padding:0;border-radius:50%;background:#fff;border:2.5px solid #C9A9A0;color:#A67D72;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4.5px #EBDDD4;}
+.sc-h3-menu{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;border:2.5px solid #C9A9A0;color:#A67D72;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4.5px #EBDDD4;}
 .sc-h3-menu:hover{background:#fff7f0;}
 .sc-h4 .sc-mobile-menu:not([hidden]){display:flex;flex-direction:column;position:absolute;top:calc(100% - 2px);left:22px;width:270px;max-height:calc(100vh - 140px);overflow:auto;background:#fff;border:2px solid #E6DDD5;border-radius:22px;box-shadow:0 14px 34px rgba(138,100,86,.18);padding:8px 14px 12px;z-index:60;}
 .sc-h4 .sc-mobile-menu a,.sc-h4 .sc-mobile-menu button{display:block;padding:9px 6px;font-size:15.5px;font-weight:700;color:var(--dark);border:0;border-bottom:1px solid #f0e8de;background:none;text-align:right;font-family:inherit;cursor:pointer;width:100%;}
@@ -1509,7 +1509,7 @@ form .field{margin-bottom:6px;}
 .sc-h4 .sc-mm-label{padding:10px 6px 2px;font-size:12.5px;font-weight:800;color:var(--rose-dark);}
 .sc-bn-home{display:none !important;}
 .sc-home2{max-width:760px;margin:0 auto;padding:6px 0 34px;}
-.sc-h3-circles{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 24px;margin:28px auto 6px;max-width:440px;}
+.sc-h3-circles{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 24px;margin:28px auto 6px;max-width:600px;}
 .sc-h3-c{display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;text-decoration:none;color:#8F6F68;}
 .sc-h3-ring{width:100px;height:100px;border-radius:50% 48% 52% 50% / 49% 52% 48% 51%;background:#fff;color:#B08478;display:flex;align-items:center;justify-content:center;border:4px solid #C3A199;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6.5px #EBDDD4,0 6px 14px rgba(138,100,86,.10);transition:transform .15s ease;}
 .sc-h3-c:nth-child(even) .sc-h3-ring{border-radius:48% 52% 50% 50% / 52% 48% 51% 49%;}
@@ -1548,15 +1548,18 @@ form .field{margin-bottom:6px;}
 .sc-h4-inner{position:relative;display:flex;align-items:flex-start;justify-content:space-between;padding:8px 14px 4px;}
 .sc-h4-brand{display:flex;flex-direction:column;align-items:flex-start;}
 .sc-h4-brand .sc-bsd{font-size:13px;line-height:1.1;margin-bottom:2px;}
-.sc-h4-logo{height:112px;width:auto;max-width:300px;object-fit:contain;display:block;}
-.sc-h4-actions{display:flex;align-items:center;gap:10px;padding-top:36px;}
-.sc-h4-fav{position:relative;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #E6D3CC;color:#B08478;display:flex;align-items:center;justify-content:center;}
+.sc-h4-logo{height:56px;width:auto;max-width:240px;object-fit:contain;display:block;}
+/* לוגו מרובע (באנר עליון) - מוצג כפס קטן ורחב (חיתוך מרכזי), כדי שלא יתפוס את כל החלק העליון */
+.sc-h4-logobox{position:relative;width:176px;height:60px;overflow:hidden;border-radius:12px;display:block;background:#F0E9E3;}
+.sc-h4-logobox .sc-h4-logo{position:absolute;left:50%;top:50%;width:320px;height:320px;max-width:none;transform:translate(-50%,-50%);}
+.sc-h4-actions{display:flex;align-items:center;gap:8px;padding-top:22px;}
+.sc-h4-fav{position:relative;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #E6D3CC;color:#B08478;display:flex;align-items:center;justify-content:center;}
 .sc-h4-fav:hover,.sc-h4-my:hover{background:#fff7f0;}
 .sc-h4-favn{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;border-radius:9px;background:#A67D72;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;}
-.sc-h4-my{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:999px;background:#fff;border:2px solid #E6D3CC;color:#7A5F55;font-weight:700;font-size:15px;white-space:nowrap;}
-.sc-h4-pub{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(#9B7266,#76594E);color:#fff !important;font-weight:800;font-size:15.5px;box-shadow:0 3px 0 #5A443B;white-space:nowrap;}
+.sc-h4-my{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:999px;background:#fff;border:2px solid #E6D3CC;color:#7A5F55;font-weight:700;font-size:13.5px;white-space:nowrap;}
+.sc-h4-my svg{width:18px;height:18px;}
+.sc-h4-pub{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 15px;border-radius:999px;background:linear-gradient(#9B7266,#76594E);color:#fff !important;font-weight:800;font-size:14px;box-shadow:0 2px 0 #5A443B;white-space:nowrap;}
 .sc-h4-pub:hover{background:linear-gradient(#8f6659,#6c5147);}
-@media (min-width:1100px){.sc-h3-menu:not(.sc-h3-menu-always){display:none;}}
 /* --- עמודת האפשרויות בעיגולים (דסקטופ רחב): נגללת, נדבקת בגלילה --- */
 .sc-rail{display:none;}
 .sc-rail-c{width:96px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#8F6F68;background:none;border:0;cursor:pointer;font-family:inherit;text-decoration:none;padding:0;}
@@ -1566,7 +1569,6 @@ form .field{margin-bottom:6px;}
 .sc-rail-label{font-size:13.5px;font-weight:600;text-align:center;line-height:1.2;}
 @media (min-width:1100px){
   .sc-rail{display:flex;flex-direction:column;align-items:center;gap:14px;flex:0 0 112px;order:0;position:sticky;top:10px;align-self:flex-start;max-height:calc(100vh - 20px);overflow-y:auto;padding:6px 4px 16px;scrollbar-width:thin;}
-  .sc-h4-homecircles{display:none !important;}
 }
 /* --- מודעות צמודות לשוליים: התוכן הראשי מתרחב ונשאר ממורכז --- */
 .container.sc-wide{max-width:none;padding:0 10px;}
@@ -1579,6 +1581,16 @@ form .field{margin-bottom:6px;}
 .sc-extad-home{margin:0 0 12px;}
 .sc-extad-home img{max-height:280px;}
 @media (max-width:960px){ .side-col .sc-extad-stack{display:none;} }
+.sc-edge{display:none;}
+.page-with-sidebars .sc-edge-right{order:0;}
+.page-with-sidebars .sc-edge-left{order:4;}
+@media (min-width:1600px){
+  .sc-edge{display:block;flex:0 0 170px;width:170px;position:sticky;top:10px;align-self:flex-start;max-height:calc(100vh - 20px);overflow:hidden;}
+  .sc-edge .sc-extad img{max-height:min(640px,calc(100vh - 40px));}
+  .side-col .sc-extad-stack{display:none;}
+}
+.sc-extad-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:260px;border:2px dashed #C9B3A8;border-radius:12px;color:#9A8278;font-size:13px;text-align:center;line-height:1.5;padding:10px;}
+.sc-extad-ph span{font-size:11px;opacity:.8;}
 .sc-link-strong{color:#8B4A3A;font-weight:800;text-decoration:underline;text-underline-offset:3px;}
 .sc-link-strong:hover{opacity:.8;}
 /* --- מודעת דרייברים: שורה דקה, מופיעה רק כשיש תמונה --- */
@@ -1615,13 +1627,15 @@ form .field{margin-bottom:6px;}
 .sc-h4-q .weekly-tip-like{position:static;margin:0;padding:1px 9px;font-size:13px;}
 @media (max-width:720px){
   .sc-h4-inner{padding:6px 10px 2px;}
-  .sc-h4-logo{height:84px;max-width:190px;}
-  .sc-h4-actions{gap:6px;padding-top:22px;}
-  .sc-h4-fav{width:38px;height:38px;}
-  .sc-h4-my{width:38px;height:38px;padding:0;justify-content:center;}
+  .sc-h4-logo{height:44px;max-width:150px;}
+  .sc-h4-logobox{width:132px;height:46px;border-radius:10px;}
+  .sc-h4-logobox .sc-h4-logo{width:240px;height:240px;}
+  .sc-h4-actions{gap:6px;padding-top:16px;}
+  .sc-h4-fav{width:34px;height:34px;}
+  .sc-h4-my{width:34px;height:34px;padding:0;justify-content:center;}
   .sc-h4-mylabel{display:none;}
-  .sc-h4-pub{height:38px;padding:0 12px;font-size:13.5px;}
-  .sc-h3-menu{width:38px;height:38px;}
+  .sc-h4-pub{height:34px;padding:0 11px;font-size:13px;}
+  .sc-h3-menu{width:36px;height:36px;}
   .sc-h4 .sc-mobile-menu:not([hidden]){left:10px;width:calc(100vw - 20px);max-width:300px;}
   .sc-h4-search{margin-top:14px;}
   .sc-s-compact .sc-s-pill{border-radius:26px;flex-direction:column;align-items:stretch;}
@@ -2127,6 +2141,14 @@ function extAdsSideHtml(d, side) {
   const ads = extAdsFor(d, side);
   return ads.length ? `<div class="sc-extad-stack">${ads.map((a) => extAdHtml(a, "sc-extad-side")).join("")}</div>` : "";
 }
+// עמודות מודעות חיצוניות בשולי המסך (מסכים רחבים, מעל 1600px) - נפרדות לגמרי מכרטיסי העסקים. מנהלת מחוברת רואה מסגרת "מקום פנוי".
+function extAdsEdgeHtml(d, side, isAdmin) {
+  const ads = extAdsFor(d, side);
+  const inner = ads.length
+    ? ads.map((a) => extAdHtml(a, "sc-extad-edge-ad")).join("")
+    : (isAdmin ? `<a class="sc-extad-ph" href="/admin#ext-ads">מקום פנוי למודעה חיצונית<br><b>${side === "right" ? "שול ימין" : "שול שמאל"}</b><br>מומלץ 400×800<br><span>(רק את רואה את זה)</span></a>` : "");
+  return inner ? `<aside class="sc-edge sc-edge-${side}" aria-label="מודעות">${inner}</aside>` : "";
+}
 function homeExtAdHtml(d) {
   const ads = extAdsFor(d, "home");
   return ads.length ? `<div class="sc-extad-home-wrap">${ads.map((a) => extAdHtml(a, "sc-extad-home")).join("")}</div>` : "";
@@ -2247,7 +2269,7 @@ function page({ title, session, body, query, noSidebars, wide, description, cano
   const siteName = NF ? mode.brandName() : "SheCan";
   const mainHtmlRaw = noSidebars
     ? `${flashHtml(query)}${body}`
-    : `<div class="page-with-sidebars">${NF ? "" : railHtml(d)}<div class="main-col">${flashHtml(query)}${body}</div>${sidebarColumnsHtml(d)}</div>`;
+    : `<div class="page-with-sidebars">${extAdsEdgeHtml(d, "right", !NF && session && session.role === "admin")}<div class="main-col">${flashHtml(query)}${body}</div>${sidebarColumnsHtml(d)}${extAdsEdgeHtml(d, "left", !NF && session && session.role === "admin")}</div>`;
   const mainHtml = NF ? mode.sanitizeHtml(mainHtmlRaw) : mainHtmlRaw;
   // מצב "חלון קופץ" (embed=1): הפרופיל נטען בתוך iframe בחלון הקופץ של הכרטיסים (scOpenCardModal),
   // לכן מסתירים את כל מסגרת האתר (תפריט, תחתית, עמודות צד, באנרים, כפתורים צפים) ומשאירים רק תוכן.
@@ -2295,8 +2317,8 @@ ${NF ? "" : '<link rel="manifest" href="/manifest.json" />'}
 <meta name="apple-mobile-web-app-title" content="${esc(siteName)}" />
 <style>${CSS}</style>
 ${embedHead}
-<style>body{background-color:#FCFAF7;}</style>
-${d.settings.siteBackgroundImageDataUri ? `<style>body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url('${imgSrc(d.settings.siteBackgroundImageDataUri) || ""}') top center/cover no-repeat;opacity:.16;}</style>` : ""}
+<style>body{background-color:#F6F0E9;}</style>
+${d.settings.siteBackgroundImageDataUri ? `<style>body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url('${imgSrc(d.settings.siteBackgroundImageDataUri) || ""}') top center/cover no-repeat;opacity:.34;}</style>` : ""}
 </head>
 <body>
 <a href="#main-content" class="skip-link">דלגי לתוכן הראשי</a>
@@ -4361,4 +4383,4 @@ function scToggleMobileMenu(force){
   return NF ? pageHtml.replace(/\/\*SC_CM_START\*\/[\s\S]*?\/\*SC_CM_END\*\//g, "").replace(/\.sc-cm-[a-z-]+[^{]*\{[^}]*\}\n?/g, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (m) => m.replace(/\/\*[\s\S]*?\*\//g, "")) : pageHtml;
 }
 
-module.exports = { homeExtAdHtml, EXT_AD_PAGES, homeCirclesHtml, page, esc, categoryIcon, cityAutocompleteHtml, breadcrumbHtml, featuredStripHtml, imgSrc, IMG_CACHE, statusCirclesList };
+module.exports = { extAdsEdgeHtml, homeExtAdHtml, EXT_AD_PAGES, homeCirclesHtml, page, esc, categoryIcon, cityAutocompleteHtml, breadcrumbHtml, featuredStripHtml, imgSrc, IMG_CACHE, statusCirclesList };
