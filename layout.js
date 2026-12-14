@@ -1583,9 +1583,9 @@ form .field{margin-bottom:6px;}
 .sc-extad{position:relative;margin:0 0 14px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #f0e8e2;line-height:0;}
 .sc-extad img,.sc-extad video{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;}
 .sc-extad-tag{position:absolute;top:4px;left:4px;font-size:10px;line-height:1.3;background:rgba(255,255,255,.85);color:#9a8b83;padding:0 6px;border-radius:6px;}
-.sc-extad-home-wrap{max-width:980px;margin:18px auto;padding:0 4px;}
+.sc-extad-home-wrap{max-width:none;margin:18px 0;padding:0;}
 .sc-extad-home{margin:0 0 12px;}
-.sc-extad-home img,.sc-extad-home video{max-height:280px;}
+.sc-extad-home img,.sc-extad-home video{max-height:340px;}
 @media (max-width:960px){ .side-col .sc-extad-stack{display:none;} }
 .sc-edge{display:none;}
 .page-with-sidebars .sc-edge-right{order:0;}
@@ -1605,8 +1605,11 @@ form .field{margin-bottom:6px;}
 .sc-link-strong{color:#8B4A3A;font-weight:800;text-decoration:underline;text-underline-offset:3px;}
 .sc-link-strong:hover{opacity:.8;}
 /* --- מודעת דרייברים: שורה דקה, מופיעה רק כשיש תמונה --- */
-.sc-drv-ad{text-align:center;padding:8px 10px 0;line-height:0;}
-.sc-drv-ad img{max-height:56px;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:8px;}
+/* מודעת הדרייברים: פס רחב על כל רוחב המסך בתחתית כל עמוד (מעל הפוטר) */
+.sc-drv-ad{width:100%;margin:24px 0 0;padding:0;line-height:0;text-align:center;}
+.sc-drv-ad a,.sc-drv-ad div{display:block;}
+.sc-drv-ad img{display:block;width:100%;height:auto;max-height:170px;object-fit:cover;border-radius:0;}
+.sc-drv-ph{display:block;padding:14px;text-align:center;line-height:1.5;border:2px dashed #C9B3A8;color:#9A8278;font-size:13px;margin:24px 10px 0;border-radius:10px;}
 /* --- דף הבית --- */
 .sc-h4-search{max-width:640px;margin:20px auto 0;}
 .sc-h4-search .search-box.sc-s-bar{max-width:none;margin:0;}
@@ -2344,6 +2347,7 @@ ${favScriptHtml}${NF ? "<script>window.SC_NO_CARD_MODAL=1;</script>" : ""}
 ${mainHtml}
 </div>
 </main>
+${(!NF && !d.settings.driversAdDataUri && session && session.role === "admin") ? `<a class="sc-drv-ph" href="/admin">מקום פנוי למודעת הדרייברים (פס רחב על כל תחתית האתר, מומלץ 1600×160) - להעלאה בניהול. (רק את רואה את זה)</a>` : ""}
 ${(!NF && d.settings.driversAdDataUri) ? `<div class="sc-drv-ad"><${d.settings.driversAdLink ? `a href="${esc(d.settings.driversAdLink)}" target="_blank" rel="noopener sponsored"` : "div"}><img src="${esc(d.settings.driversAdDataUri)}" alt="מודעה - דרייברים" loading="lazy" /></${d.settings.driversAdLink ? "a" : "div"}></div>` : ""}
 ${footer()}
 <div class="sc-lightbox-overlay" id="scLightbox" onclick="scCloseLightbox(event)" role="dialog" aria-label="תצוגת תמונה מוגדלת" aria-modal="true">
