@@ -5152,7 +5152,7 @@ route("GET", "/arena", async (req, res, params, query, ctx) => {
     ${pollsHtml}
   </div>
   `;
-  sendHtml(res, 200, page({ title: "הזירה", session: ctx.session, body, query, noSidebars: true }));
+  sendHtml(res, 200, page({ title: "הזירה", session: ctx.session, body, query }));
 });
 
 // נוסף 2026-08-27 לפי בקשה מפורשת - מסמנת "נראה" רק כשהיא באמת פתחה את לשונית הסקרים בזירה
@@ -5267,7 +5267,7 @@ route("GET", "/arena/question/:id/answer", async (req, res, params, query, ctx) 
         </form>`}
     <p class="muted" style="margin-top:16px;"><a href="/arena">לצפייה בכל הזירה</a></p>
   </div>`;
-  sendHtml(res, 200, page({ title: "מענה לשאלה מהזירה", session: ctx.session, body, query, noSidebars: true }));
+  sendHtml(res, 200, page({ title: "מענה לשאלה מהזירה", session: ctx.session, body, query }));
 });
 
 route("POST", "/arena/question/:id/answer", async (req, res, params, query, ctx) => {
@@ -5459,7 +5459,7 @@ route("GET", "/arena/poll/:id", async (req, res, params, query, ctx) => {
   </div>
   <p class="muted" style="text-align:center;margin-top:20px;"><a href="/arena" style="color:var(--arena-dark);font-weight:800;text-decoration:underline;">לצפייה בכל הזירה</a></p>
   `;
-  sendHtml(res, 200, page({ title: "מה דעתך? | הזירה", session: ctx.session, body, query, noSidebars: true }));
+  sendHtml(res, 200, page({ title: "מה דעתך? | הזירה", session: ctx.session, body, query }));
 });
 
 // ----- "מודליסטיות נדרשות" - עצמאית מפרסמת בקשה לעזרה ממודליסטית/תופרת (פרטים/מיקום/מתי),
@@ -15305,6 +15305,8 @@ function netfreeAllowedUploadNames() {
   };
   const st = d.settings || {};
   [st.defaultBusinessLogoDataUri, st.netfreeLogoDataUri, st.netfreeTopBannerDataUri, st.siteLogoDataUri].forEach(add);
+  // מודעות חיצוניות שסומנו "להציג גם בנטפרי" (תמונות/סרטונים שהמנהלת העלתה בעצמה)
+  (Array.isArray(st.extAds) ? st.extAds : []).forEach((ad) => { if (ad && ad.netfree === true) add(ad.img); });
   d.freelancers.forEach((f) => {
     add(f.logoDataUri);
     (f.additionalListings || []).forEach((l) => add(l.logoDataUri));

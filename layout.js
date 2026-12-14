@@ -1600,6 +1600,8 @@ form .field{margin-bottom:6px;}
   .page-with-sidebars .side-col{width:172px;}
 }
 @media (min-width:1600px){ .sc-edge{flex-basis:170px;width:170px;} }
+.nav-btn.sc-login-btn{background:#8A6D5A;border-color:#76594E;color:#fff;font-weight:800;padding:6px 14px;font-size:14px;}
+.nav-btn.sc-login-btn:hover{background:#76594E;}
 .sc-extad-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:260px;border:2px dashed #C9B3A8;border-radius:12px;color:#9A8278;font-size:13px;text-align:center;line-height:1.5;padding:10px;}
 .sc-extad-ph span{font-size:11px;opacity:.8;}
 .sc-link-strong{color:#8B4A3A;font-weight:800;text-decoration:underline;text-underline-offset:3px;}
@@ -2149,7 +2151,7 @@ function extAdHtml(a, cls) {
   if (!src) return "";
   const media = a.type === "video"
     ? `<video src="${esc(src)}" muted loop playsinline preload="metadata" ${a.alt ? `aria-label="${esc(a.alt)}"` : ""}></video>`
-    : `<img src="${esc(src)}" alt="${esc(a.alt || "מודעה")}" loading="lazy" />`;
+    : `<img src="${esc(src)}" alt="${esc(a.alt || "מודעה")}" loading="lazy" onerror="var e=this.closest('.sc-extad');if(e)e.style.display='none';" />`;
   const inner = a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener sponsored">${media}</a>` : media;
   return `<div class="sc-extad ${cls}">${inner}<span class="sc-extad-tag">מודעה</span></div>`;
 }
