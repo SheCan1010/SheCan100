@@ -387,7 +387,8 @@ function railHtml(d) {
 }
 // שורת העיגולים בדף הבית (למסכים שבהם העמודה הצדדית לא נכנסת)
 function homeCirclesHtml(d, storyHref) {
-  return railItems(d, "row").filter((x) => x.row || x.rowId).map((x) => {
+  const nfOk = (x) => !mode.isNetfree() || ["/search", "/deals"].includes(x.href) || (mode.extraPagesEnabled() && ["/jobs", "/stories"].includes(x.href));
+  return railItems(d, "row").filter((x) => (x.row || x.rowId) && nfOk(x)).map((x) => {
     const href = x.rowHref === "__story__" ? (storyHref || "/stories") : (x.rowHref || x.href);
     return `<a class="sc-h3-c" href="${href}"${x.rowId ? ` id="${x.rowId}"` : ""}><span class="sc-h3-ring">${railIcon(x.icon, 38)}</span><span class="sc-h3-clabel">${x.label}</span></a>`;
   }).join("");
@@ -485,57 +486,26 @@ function nav(session, opts) {
         <button type="button" class="sc-mobile-menu-a11y" onclick="scToggleMobileMenu(false);scA11yTogglePanel();">${NFN ? "♿ נגישות" : "♿ עזרה ונגישות"}</button>
       </div>`;
   return `
-  ${isHome && (NFN && settings.netfreeTopBannerDataUri) ? `<div class="top-banner-wrap"><a href="/" aria-label="חזרה לדף הבית"><img src="${esc(NFN ? settings.netfreeTopBannerDataUri : settings.topBannerDataUri)}" alt="${NFN ? esc(nfBrand) : "SheCan"}" class="top-banner" /></a></div>` : ""}
-  <div class="site-header-sticky${NFN ? "" : " sc-h3-wrap"}" id="scStickyHeader">
-    ${NFN ? "" : `<header class="site-header sc-h4" role="banner" id="scSiteHeader">
+  <div class="site-header-sticky sc-h3-wrap" id="scStickyHeader">
+    ${`<header class="site-header sc-h4" role="banner" id="scSiteHeader">
       <div class="sc-h4-inner">
-        <a href="/" class="sc-h4-brand" aria-label="SheCan - דף הבית"><span class="sc-bsd">בס"ד</span><img src="${esc(settings.siteLogoDataUri ? imgSrc(settings.siteLogoDataUri) : imgSrc(DEFAULT_SITE_LOGO))}" alt="SheCan - הבית של העצמאיות בישראל" class="sc-h4-logo" /></a>
-        <nav class="sc-h4-nav" aria-label="ניווט ראשי"><a href="/search">חיפוש</a><a href="/deals">הטבות</a><a href="/jobs">דרושות</a><a href="/stories">סיפורי השראה</a><a href="/arena">זירה</a></nav>
+        <a href="/" class="sc-h4-brand" aria-label="${NFN ? esc(nfBrand) : "SheCan"} - דף הבית"><span class="sc-bsd">בס"ד</span>${NFN
+          ? (settings.netfreeLogoDataUri ? `<img src="${esc(imgSrc(settings.netfreeLogoDataUri))}" alt="${esc(nfBrand)}" class="sc-h4-logo" />` : `<span class="sc-h4-nfbrand">${esc(nfBrand)}</span>`)
+          : `<img src="${esc(settings.siteLogoDataUri ? imgSrc(settings.siteLogoDataUri) : imgSrc(DEFAULT_SITE_LOGO))}" alt="SheCan - הבית של העצמאיות בישראל" class="sc-h4-logo" />`}</a>
+        <nav class="sc-h4-nav" aria-label="ניווט ראשי">${NFN
+          ? `<a href="/search">חיפוש</a><a href="/deals">הטבות</a>${mode.extraPagesEnabled() ? `<a href="/jobs">דרושות</a><a href="/stories">סיפורי השראה</a>` : ""}<a href="/about">אודות</a>`
+          : `<a href="/search">חיפוש</a><a href="/deals">הטבות</a><a href="/jobs">דרושות</a><a href="/stories">סיפורי השראה</a><a href="/arena">זירה</a>`}</nav>
         <div class="sc-h4-actions">
-          <a class="sc-h4-fav" href="${favHref}" aria-label="המועדפות שלי" title="המועדפות שלי">${railIcon("heart", 22)}${favCount ? `<span class="sc-h4-favn">${favCount}</span>` : ""}</a>
-          <a class="sc-h4-my" href="${myHref}" title="${myLabel}">${railIcon("user", 22)}<span class="sc-h4-mylabel">${myLabel}</span></a>
-          <a class="sc-h4-pub" href="/join"><span aria-hidden="true">📣</span> פרסום עסק</a>
+          ${NFN ? "" : `<a class="sc-h4-fav" href="${favHref}" aria-label="המועדפות שלי" title="המועדפות שלי">${railIcon("heart", 22)}${favCount ? `<span class="sc-h4-favn">${favCount}</span>` : ""}</a>`}
+          ${(NFN && !nfAccountsOn) ? "" : `<a class="sc-h4-my" href="${myHref}" title="${myLabel}">${railIcon("user", 22)}<span class="sc-h4-mylabel">${myLabel}</span></a>
+          <a class="sc-h4-pub" href="/join"><span aria-hidden="true">📣</span> פרסום עסק</a>`}
           <button type="button" class="sc-h3-menu${opts.noRail ? " sc-h3-menu-always" : ""}" id="scBurger" aria-label="תפריט" aria-expanded="false" aria-controls="scMobileMenu" onclick="scToggleMobileMenu()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
         ${mobileMenuHtml}
       </div>
     </header>`}
-    ${NFN ? `<header class="site-header" role="banner" id="scSiteHeader">
-      <div class="container header-inner sc-hdr">
-        <button type="button" class="sc-burger" id="scBurger" aria-label="תפריט" aria-expanded="false" aria-controls="scMobileMenu" onclick="scToggleMobileMenu()">☰</button>
-        <a href="/" class="brand sc-brand" aria-label="SheCan - דף הבית">${brandInner}<span class="sc-bsd">בס"ד</span></a>
-        <nav class="main-nav sc-main-nav" aria-label="ניווט ראשי">
-          ${NFN ? `<a class="nav-link" href="/">דף הבית</a>` : ""}
-          <a class="nav-link" href="/search"><span>חיפוש</span><span aria-hidden="true" style="color:var(--rose-dark);">🔍</span></a>
-          <a class="nav-link" href="/deals">הטבות</a>
-          ${NFN ? `${mode.extraPagesEnabled() ? `<a class="nav-link" href="/jobs">דרושות</a><a class="nav-link" href="/stories">סיפורי השראה</a>` : ""}<a class="nav-link" href="/about">אודות</a>` : `<details class="sc-more sc-more-community">
-            <summary class="nav-link nav-link-community">קהילה ▾${communityBadge}${arenaBadge}</summary>
-            <div class="sc-more-menu">
-              <a href="/community">👥 קהילת SheCan${communityBadge}</a>
-              <a href="/stories">SheCan Stories</a>
-              <a href="/arena">🥊 הזירה${arenaBadge}</a>
-              <a href="/riddle">❓ החידה השבועית</a>
-            </div>
-          </details>
-          <details class="sc-more">
-            <summary class="nav-link">עוד ▾</summary>
-            <div class="sc-more-menu">
-              <a href="/influencers">${pluralName}</a>
-              <a href="/jobs">💼 דרושות</a>
-              <a href="/about">מי אנחנו</a>
-            </div>
-          </details>`}
-        </nav>
-        ${(NFN && !nfAccountsOn) ? "" : `<nav class="nav-side sc-nav-side" aria-label="חשבון">
-          <a class="nav-link nav-link-cta sc-cta" href="/join"><span class="sc-cta-full">📣 פרסמי את העסק שלך</span><span class="sc-cta-short">📣 פרסמי עסק</span></a>
-          <span class="sc-account-links">${rightFirst}${right}</span>
-        </nav>`}
-      </div>
-      ${mobileMenuHtml}
-    </header>` : ""}
     ${dealsTickerHtml()}
   </div>
-  ${(opts.catBar && NFN) ? catBarHtml(d) : ""}
   <nav class="sc-bottom-nav${(isHome && !NFN) ? " sc-bn-home" : ""}" id="scBottomNav" aria-label="ניווט תחתון">
     <a href="/search" data-bn="/search"><span aria-hidden="true">🔍</span>חיפוש</a>
     <a href="/deals" data-bn="/deals"><span aria-hidden="true">🎁</span>הטבות</a>
@@ -1552,6 +1522,7 @@ form .field{margin-bottom:6px;}
 .sc-h4-inner{position:relative;display:flex;align-items:flex-start;justify-content:space-between;padding:8px 14px 4px;}
 .sc-h4-brand{display:flex;flex-direction:column;align-items:flex-start;}
 .sc-h4-brand .sc-bsd{font-size:13px;line-height:1.1;margin-bottom:2px;}
+.sc-h4-nfbrand{font-size:30px;font-weight:800;color:#5D5E56;letter-spacing:.5px;line-height:1.2;padding:8px 0 0;}
 .sc-h4-logo{height:84px;width:auto;max-width:300px;object-fit:contain;display:block;}
 /* לוגו מרובע (באנר עליון) - מוצג כפס קטן ורחב (חיתוך מרכזי), כדי שלא יתפוס את כל החלק העליון */
 .sc-h4-logobox{position:relative;width:176px;height:60px;overflow:hidden;border-radius:12px;display:block;background:#F0E9E3;}
@@ -1581,7 +1552,7 @@ form .field{margin-bottom:6px;}
 }
 /* --- מודעות צמודות לשוליים: התוכן הראשי מתרחב ונשאר ממורכז --- */
 .container.sc-wide{max-width:none;padding:0 10px;}
-.page-with-sidebars .main-col{max-width:980px;margin-inline:auto;}
+.page-with-sidebars .main-col{max-width:1800px;margin-inline:auto;}
 /* update168: מודעות חיצוניות - נקי, בלי מסגרת כבדה. מוסתרות במסכים צרים (שם העמודות הצדדיות קטנות) - שורת דף הבית כן מוצגת */
 .sc-extad{position:relative;margin:0 0 14px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #f0e8e2;line-height:0;}
 .sc-extad img,.sc-extad video{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;}
@@ -1590,6 +1561,12 @@ form .field{margin-bottom:6px;}
 .sc-extad-home{margin:0 0 12px;}
 .sc-extad-home img,.sc-extad-home video{max-height:340px;}
 @media (max-width:960px){ .side-col .sc-extad-stack{display:none;} }
+.sc-extad-mob{display:none;}
+@media (max-width:960px){
+  .sc-extad-mob{display:block;margin:6px 0 4px;}
+  .sc-extad-m{margin:0;border-radius:10px;}
+  .sc-extad-m img,.sc-extad-m video{width:100%;height:auto;max-height:74px;object-fit:cover;}
+}
 .sc-edge{display:none;}
 .page-with-sidebars .sc-edge-right{order:0;}
 .page-with-sidebars .sc-edge-left{order:4;}
@@ -1598,6 +1575,7 @@ form .field{margin-bottom:6px;}
   .sc-edge .sc-extad img,.sc-edge .sc-extad video{max-height:min(640px,calc(100vh - 40px));}
   .side-col .sc-extad-stack{display:none;}
 }
+@media (min-width:1200px){ .side-col:not(:has(.side-stack > *)){display:none;} }
 @media (min-width:1200px) and (max-width:1599px){
   .page-with-sidebars{gap:12px;}
   .page-with-sidebars .side-col{width:172px;}
@@ -1647,6 +1625,7 @@ form .field{margin-bottom:6px;}
 @media (max-width:720px){
   .sc-h4-inner{padding:6px 10px 2px;}
   .sc-h4-logo{height:58px;max-width:170px;}
+  .sc-h4-nfbrand{font-size:21px;padding-top:6px;}
   .sc-h4-logobox{width:132px;height:46px;border-radius:10px;}
   .sc-h4-logobox .sc-h4-logo{width:240px;height:240px;}
   .sc-h4-actions{gap:6px;padding-top:20px;}
@@ -2179,6 +2158,11 @@ function extAdsEdgeHtml(d, side, isAdmin) {
     : (isAdmin ? `<a class="sc-extad-ph" href="/admin#ext-ads">מקום פנוי למודעה חיצונית<br><b>${side === "right" ? "שול ימין" : "שול שמאל"}</b><br>מומלץ 400×800<br><span>(רק את רואה את זה)</span></a>` : "");
   return inner ? `<aside class="sc-edge sc-edge-${side}" aria-label="מודעות">${inner}</aside>` : "";
 }
+// פס מודעה דק בטלפון (מסכים עד 960px) - בראש תוכן העמוד, מתחלף אם יש כמה. במסכים גדולים לא מוצג (שם יש מודעות בשוליים).
+function extAdsMobileHtml(d) {
+  const ads = extAdsFor(d, "mobile");
+  return ads.length ? `<div class="sc-extad-mob"><div class="sc-extad-mobbox">${ads.map((a) => extAdHtml(a, "sc-extad-m")).join("")}</div>${EXT_AD_ROTATE_JS}</div>` : "";
+}
 function homeExtAdHtml(d) {
   const ads = extAdsFor(d, "home");
   return ads.length ? `<div class="sc-extad-home-wrap">${ads.map((a) => extAdHtml(a, "sc-extad-home")).join("")}</div>${EXT_AD_ROTATE_JS}` : "";
@@ -2193,7 +2177,7 @@ function sidebarColumnsHtml(d) {
       ...d.freelancers.filter((f) => ok(f) && f.netfreeAd && !f.netfreeSponsor).map((f) => ({ f, kind: "ad" })),
     ];
     const nfCard = (it) => (it.kind === "sponsor" ? sponsorCardHtml(it.f, d) : adCardHtml(it.f, d, null));
-    const nfCol = (list, cls) => `<div class="side-col ${cls}">${extAdsSideHtml(d, cls === "side-col-right" ? "right" : "left")}<div class="side-stack">${list.map(nfCard).join("")}</div></div>`;
+    const nfCol = (list, cls) => (!list.length && !extAdsFor(d, cls === "side-col-right" ? "right" : "left").length) ? "" : `<div class="side-col ${cls}">${extAdsSideHtml(d, cls === "side-col-right" ? "right" : "left")}<div class="side-stack">${list.map(nfCard).join("")}</div></div>`;
     return nfCol(nfItems.filter((_, i) => i % 2 === 0), "side-col-right") + nfCol(nfItems.filter((_, i) => i % 2 === 1), "side-col-left");
   }
   const eligible = (f) => f.status === "approved" && f.active !== false;
@@ -2299,7 +2283,7 @@ function page({ title, session, body, query, noSidebars, wide, description, cano
   const siteName = NF ? mode.brandName() : "SheCan";
   const mainHtmlRaw = noSidebars
     ? `${flashHtml(query)}${body}`
-    : `<div class="page-with-sidebars">${extAdsEdgeHtml(d, "right", !NF && session && session.role === "admin")}<div class="main-col">${flashHtml(query)}${body}</div>${sidebarColumnsHtml(d)}${extAdsEdgeHtml(d, "left", !NF && session && session.role === "admin")}</div>`;
+    : `<div class="page-with-sidebars">${extAdsEdgeHtml(d, "right", !NF && session && session.role === "admin")}<div class="main-col">${extAdsMobileHtml(d)}${flashHtml(query)}${body}</div>${sidebarColumnsHtml(d)}${extAdsEdgeHtml(d, "left", !NF && session && session.role === "admin")}</div>`;
   const mainHtml = NF ? mode.sanitizeHtml(mainHtmlRaw) : mainHtmlRaw;
   // מצב "חלון קופץ" (embed=1): הפרופיל נטען בתוך iframe בחלון הקופץ של הכרטיסים (scOpenCardModal),
   // לכן מסתירים את כל מסגרת האתר (תפריט, תחתית, עמודות צד, באנרים, כפתורים צפים) ומשאירים רק תוכן.
@@ -2355,7 +2339,7 @@ ${d.settings.siteBackgroundImageDataUri ? `<style>body::before{content:"";positi
 ${nav(session, { home: !!home, catBar: !!catBar, noRail: !!noSidebars })}
 ${favScriptHtml}${NF ? "<script>window.SC_NO_CARD_MODAL=1;</script>" : ""}
 <main id="main-content" tabindex="-1">
-<div class="container${(!NF && !noSidebars) ? " sc-wide" : ""}">
+<div class="container${!noSidebars ? " sc-wide" : ""}">
 ${mainHtml}
 </div>
 </main>

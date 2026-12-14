@@ -3105,18 +3105,21 @@ function netfreeHomeBody(d) {
   const nfQuoteHtml = nfQuotes.length ? `<figure class="sc-h4-quote" id="scQuotes">${nfQuotes.map((q, i) => `<div class="sc-h4-q${i === 0 ? " on" : ""}"><blockquote><p>${esc(q.text)}</p></blockquote><figcaption><span aria-hidden="true" style="color:#D98B8B;">♥</span> ${esc(q.label)}</figcaption></div>`).join("")}</figure>
   <script>(function(){var qs=document.getElementById("scQuotes");if(!qs)return;var it=qs.querySelectorAll(".sc-h4-q"),i=0;if(it.length>1)setInterval(function(){if(document.hidden)return;it[i].classList.remove("on");i=(i+1)%it.length;it[i].classList.add("on");},7000);})();</script>` : "";
   return `
-  <section class="hero">
-    <p class="hero-sub2">${esc(tagline)}</p>
-  </section>
-  ${searchBarHtml(d, {})}
-  ${nfQuoteHtml}
-  <div class="home-cats">
-  <h2 class="section-title">מה למצוא לך היום?</h2>
-  <div class="cat-grid">
-    ${d.categories.slice(0, 12).map((c) => `<a class="cat-card" href="/search?category=${encodeURIComponent(c.id)}"><span class="cat-icon">${categoryIcon(c.name)}</span>${esc(c.name)}</a>`).join("")}
+  <div class="sc-home2">
+    <section class="sc-h4-search" id="search" aria-label="חיפוש">
+      ${searchBarHtml(d, { noPopular: true, compact: true })}
+    </section>
+    ${nfQuoteHtml}
+    <nav class="sc-h3-circles sc-h4-homecircles" aria-label="ניווט מהיר">${homeCirclesHtml(d, "/stories")}</nav>
+    ${homeExtAdHtml(d)}
+    <details class="sc-h2-cats">
+      <summary>🗂️ או לפי תחום</summary>
+      <div class="cat-grid">
+        ${d.categories.slice(0, 12).map((c) => `<a class="cat-card" href="/search?category=${encodeURIComponent(c.id)}"><span class="cat-icon">${categoryIcon(c.name)}</span>${esc(c.name)}</a>`).join("")}
+      </div>
+    </details>
   </div>
-  </div>
-  ${homeExtAdHtml(d)}
+  <script>(function(){var c=document.getElementById("scCircSearch"),q=document.getElementById("scSearchQ");if(c&&q)c.addEventListener("click",function(e){e.preventDefault();var s=document.getElementById("search");if(s&&s.scrollIntoView)s.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){q.focus();},350);});})();</script>
   ${searchBarScriptsHtml(d)}
   `;
 }
@@ -11360,6 +11363,7 @@ route("GET", "/admin", async (req, res, params, query, ctx) => {
       • <strong>צד ימין / שמאל:</strong> העמודה ברוחב 200 פיקסל. מעלים תמונה ברוחב <strong>400 פיקסל</strong> (לחדות על מסכים חדים) ובגובה <strong>500–800</strong> – למשל <strong>400×500</strong> (מודעה קטנה) או <strong>400×800</strong> (מודעה גבוהה). האתר מציג אותה עד גובה 460 פיקסל ולא יותר - כדי שלא תתפוס מקום.<br>
       • <strong>שני הצדדים תמיד מלאים:</strong> אפשר לבחור "בשני הצדדים", ואם העלית מודעה רק לצד אחד - היא תופיע גם בצד השני, כדי שלא יישאר צד ריק.<br>
       • <strong>איפה זה מופיע:</strong> במסכים רחבים (מעל 1600 פיקסל) המודעה יושבת בשוליים הקיצוניים של המסך, בנפרד לגמרי מכרטיסי העסקים. במסכים בינוניים היא יושבת בראש עמודת הצד. כשאת מחוברת כמנהלת ואין מודעה, תראי בשוליים מסגרת "מקום פנוי" (רק את רואה אותה).<br>
+      • <strong>פס דק בטלפון:</strong> מודעה שמופיעה רק בטלפון (מסכים קטנים), כפס דק בראש העמוד, מתחת לבאנר ההטבות. תמונה רחבה ונמוכה <strong>1000×200</strong> (יחס 5:1) - היא מוצגת בגובה של כ-70 פיקסל כדי לא לתפוס מקום. כמה מודעות כאלה יתחלפו ביניהן כל 9 שניות. מודעות הצד (ימין/שמאל) לא מוצגות בטלפון.<br>
       • <strong>שורה בדף הבית:</strong> תמונה רחבה <strong>1600×400</strong> (יחס 4:1), מתפרשת על כל רוחב אמצע הדף ומוצגת עד גובה 340 פיקסל.<br>
       • <strong>סרטון קצר:</strong> MP4 (או WebM), 5–15 שניות, בלי צורך בקול (הוא מתנגן בלי קול ובלופ), באותו יחס גובה-רוחב כמו תמונה (למשל 400×800). עדיף עד כ-5MB כדי שייטען מהר (המקסימום 30MB).<br>
       • <strong>כמה מודעות באותו מקום:</strong> אם תעלי כמה מודעות לאותו צד באותם עמודים - הן יתחלפו ביניהן כל כמה שניות (אחת בכל פעם), כדי שהמקום יישאר נקי.<br>
@@ -11367,7 +11371,7 @@ route("GET", "/admin", async (req, res, params, query, ctx) => {
     </div>
     ${(() => {
       const ads = Array.isArray(d.settings.extAds) ? d.settings.extAds : [];
-      const slotLabel = { both: "בשני הצדדים (ימין ושמאל)", right: "צד ימין", left: "צד שמאל", home: "שורה בדף הבית" };
+      const slotLabel = { mobile: "פס דק בטלפון (מסכים קטנים בלבד)", both: "בשני הצדדים (ימין ושמאל)", right: "צד ימין", left: "צד שמאל", home: "שורה בדף הבית" };
       const form = (a) => {
         const isNew = !a;
         const A = a || { slot: "both", pages: "*", active: true, order: 1, netfree: false };
@@ -12671,7 +12675,7 @@ route("POST", "/admin/ext-ads/save", async (req, res, params, query, ctx) => {
   ad.link = /^https?:\/\//i.test(link) ? link : "";
   ad.alt = String(body.get("alt") || "").trim().slice(0, 120);
   const slot = String(body.get("slot") || "right");
-  ad.slot = ["right", "left", "home", "both"].includes(slot) ? slot : "right";
+  ad.slot = ["right", "left", "home", "both", "mobile"].includes(slot) ? slot : "right";
   if (body.get("pagesMode") === "some") {
     const picked = EXT_AD_PAGES.map((x) => x[0]).filter((k) => body.get("pg_" + k) === "1");
     ad.pages = picked.length ? picked : "*";
