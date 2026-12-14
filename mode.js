@@ -13,6 +13,7 @@ const db = require("./db");
 const als = new AsyncLocalStorage();
 
 function runWith(ctx, fn) { return als.run(ctx, fn); }
+function currentPath() { const s = als.getStore(); return (s && s.path) || ""; }
 function isNetfree() { const s = als.getStore(); return !!(s && s.netfree); }
 
 function normalizeHost(h) {
@@ -68,9 +69,15 @@ const ACCOUNT_POST = [
 ];
 function accountsEnabled() { return settings().netfreeAccountsEnabled !== false; }
 
+// update168: דרושות + סיפורי השראה (קריאה בלבד) נפתחו גם בנטפרי לפי בקשה מפורשת. אפשר לכבות מהגדרות נטפרי בניהול
+// (d.settings.netfreeExtraPagesEnabled) - כבוי כברירת מחדל אם נטפרי תחסום בגללם.
+const EXTRA_GET = [/^\/jobs$/, /^\/jobs\/requests$/, /^\/jobs\/[^/]+$/, /^\/stories$/, /^\/stories\/[^/]+$/];
+function extraPagesEnabled() { return settings().netfreeExtraPagesEnabled === true; } // ברירת מחדל: כבוי - עד שנטפרי יאשרו
+
 function pathAllowed(method, pathname) {
   if (method === "GET" || method === "HEAD") {
     if (ALLOWED_GET.some((re) => re.test(pathname))) return true;
+    if (extraPagesEnabled() && EXTRA_GET.some((re) => re.test(pathname)) && pathname !== "/jobs/new") return true;
     return accountsEnabled() && ACCOUNT_GET.some((re) => re.test(pathname));
   }
   if (method === "POST" && pathname === "/search/ai") return true; // החיפוש החכם - לא תלוי בהרשמה
@@ -126,6 +133,6 @@ function sanitizeHtml(html) {
 }
 
 module.exports = {
-  runWith, isNetfree, hostIsNetfree, pathAllowed, normalizeHost, configuredHosts,
-  accountsEnabled, brandName, logosOnly, indexable, freelancerVisible, sanitizeHtml, ALLOWED_GET,
+  runWith, currentPath, isNetfree, hostIsNetfree, pathAllowed, normalizeHost, configuredHosts,
+  accountsEnabled, extraPagesEnabled, brandName, logosOnly, indexable, freelancerVisible, sanitizeHtml, ALLOWED_GET,
 };

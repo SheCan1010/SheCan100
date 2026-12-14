@@ -279,7 +279,7 @@ function dealsTickerHtml() {
   const durationSeconds = Math.max(50, padded.length * 16);
   return `
   <div class="deals-ticker-wrap" aria-label="הטבות מהעסקים באתר">
-    <div class="deals-ticker-label">${NFT ? "הטבות<br>מהעסקים" : "הטבות<br>SheCan<br>בלעדיות"}</div>
+    <div class="deals-ticker-label">הטבות<br>שיקן<br>בלעדיות</div>
     <div class="deals-ticker-scroll">
     <div class="deals-ticker-track" style="animation-duration:${durationSeconds}s;">
       <div class="deals-ticker-content">${itemsHtml}</div>
@@ -374,7 +374,6 @@ function railItems(d, variant) {
     { href: "/stories", label: "סיפור השבוע", icon: "book", rail: true, row: true, rowHref: "__story__" },
     { href: "/riddle", label: "החידה השבועית", icon: "riddle", rail: true, row: true },
     { href: "/influencers", label: pluralName, icon: "star", rail: true },
-    { href: "/patternmakers", label: "מודליסטיות", icon: "scissors", rail: true },
     { href: "/jobs", label: "דרושות", icon: "jobs", rail: true },
     { href: "/about", label: "מי אנחנו", icon: "info", rail: true },
     { href: "/support", label: "תמיכה", icon: "support", rail: true },
@@ -401,8 +400,9 @@ function nav(session, opts) {
   const settings = d.settings;
   // החשבון מחולק לשניים: rightFirst (אזור אישי / שם הלקוחה) יושב בראש עמודת החשבון בצד שמאל של הסרגל, ו-right
   // (עדיין לא נרשמתי / יציאה) יושב מתחתיו - לפי בקשה מפורשת.
-  let rightFirst = `<a class="nav-link" href="/login">אזור אישי</a>`;
-  let right = `<a class="nav-btn" href="/signup">עדיין לא נרשמתי</a>`;
+  // update168: כפתור אחד בלבד - "התחברות / הרשמה" למי שלא מחוברת, ו"אזור אישי" (+ התנתקות) למחוברת.
+  let rightFirst = "";
+  let right = `<a class="nav-btn sc-login-btn" href="/login">התחברות / הרשמה</a>`;
   if (session && session.role === "customer") {
     const customer = d.customers.find((c) => c.id === session.id);
     const label = customer ? esc(customer.name) : "האזור שלי";
@@ -414,13 +414,13 @@ function nav(session, opts) {
       <form method="post" action="/account/switch-to-freelancer" style="display:inline;">
         <button type="submit" class="nav-link" style="background:none;border:1px solid transparent;cursor:pointer;font:inherit;" title="יש לך הודעות ממתינות כעצמאית">🧵 הודעות כעצמאית${badge(freelancerUnread)}</button>
       </form>` : "";
-    rightFirst = `<a class="nav-link" href="/account" title="אזור אישי">${label}${badge(unreadChatCount(session))}</a>`;
+    rightFirst = `<a class="nav-link" href="/account" title="${label}">אזור אישי${badge(unreadChatCount(session))}</a>`;
     right = `${switchToFreelancerBtn}<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
   } else if (session && session.role === "freelancer") {
-    rightFirst = `<a class="nav-link" href="/freelancer-dashboard" title="אזור אישי">האזור שלי${badge(unreadChatCount(session))}</a>`;
+    rightFirst = `<a class="nav-link" href="/freelancer-dashboard" title="אזור אישי">אזור אישי${badge(unreadChatCount(session))}</a>`;
     right = `<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
   } else if (session && session.role === "influencer") {
-    rightFirst = `<a class="nav-link" href="/freelancer-dashboard" title="אזור אישי">האזור שלי</a>`;
+    rightFirst = `<a class="nav-link" href="/freelancer-dashboard" title="אזור אישי">אזור אישי</a>`;
     right = `<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
   } else if (session && session.role === "admin") {
     rightFirst = `<a class="nav-link" href="/admin" title="ניהול">ניהול${pendingBadge(pendingAdminCount())}</a>`;
@@ -431,10 +431,10 @@ function nav(session, opts) {
   if (NFN) {
     if (session && session.role === "customer") {
       const c = d.customers.find((x) => x.id === session.id);
-      rightFirst = `<a class="nav-link" href="/account" title="אזור אישי">${c ? esc(c.name) : "האזור שלי"}</a>`;
+      rightFirst = `<a class="nav-link" href="/account" title="${c ? esc(c.name) : "אזור אישי"}">אזור אישי</a>`;
       right = `<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
     } else if (session && session.role === "freelancer") {
-      rightFirst = `<a class="nav-link" href="/freelancer-dashboard" title="אזור אישי">האזור שלי</a>`;
+      rightFirst = `<a class="nav-link" href="/freelancer-dashboard" title="אזור אישי">אזור אישי</a>`;
       right = `<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
     } else if (session) {
       rightFirst = "";
@@ -455,9 +455,9 @@ function nav(session, opts) {
   const communityBadge = NFN ? "" : badge(communityUnseenCount(session));
   const arenaBadge = NFN ? "" : badge(arenaUnseenPollCount(session));
   // אזור אישי בתפריט התחתון/נייד: לפי סוג המשתמשת
-  let myHref = "/login", myLabel = "כניסה";
-  if (session && session.role === "customer") { myHref = "/account"; myLabel = "האזור שלי"; }
-  else if (session && (session.role === "freelancer" || session.role === "influencer")) { myHref = "/freelancer-dashboard"; myLabel = "האזור שלי"; }
+  let myHref = "/login", myLabel = "התחברות / הרשמה";
+  if (session && session.role === "customer") { myHref = "/account"; myLabel = "אזור אישי"; }
+  else if (session && (session.role === "freelancer" || session.role === "influencer")) { myHref = "/freelancer-dashboard"; myLabel = "אזור אישי"; }
   else if (session && session.role === "admin") { myHref = "/admin"; myLabel = "ניהול"; }
   const favCustomerRec = (!NFN && session && session.role === "customer") ? d.customers.find((c) => c.id === session.id) : null;
   const favHref = favCustomerRec ? "/account#favorites" : "/login";
@@ -466,14 +466,13 @@ function nav(session, opts) {
         <a href="/">🏠 דף הבית</a>
         <a href="/search">🔍 חיפוש</a>
         <a href="/deals">🎁 ${NFN ? "הטבות" : "הטבות SheCan"}</a>
-        ${NFN ? `<a href="/about">אודות</a>` : `<div class="sc-mm-label">קהילה</div>
+        ${NFN ? `${mode.extraPagesEnabled() ? `<a href="/jobs">💼 דרושות</a><a href="/stories">סיפורי השראה</a>` : ""}<a href="/about">אודות</a>` : `<div class="sc-mm-label">קהילה</div>
         <a href="/community">👥 קהילת SheCan${communityBadge}</a>
         <a href="/stories">SheCan Stories</a>
         <a href="/arena">🥊 הזירה${arenaBadge}</a>
         <a href="/riddle">❓ החידה השבועית</a>
         <div class="sc-mm-label">עוד</div>
         <a href="/influencers">${pluralName}</a>
-        <a href="/patternmakers">✂️ מודליסטיות</a>
         <a href="/jobs">💼 דרושות</a>
         <a href="/about">מי אנחנו</a>`}
         ${NFN ? "" : `<a href="${favHref}">❤️ המועדפות שלי</a>`}
@@ -490,7 +489,7 @@ function nav(session, opts) {
         <a href="/" class="sc-h4-brand" aria-label="SheCan - דף הבית"><span class="sc-bsd">בס"ד</span>${(settings.siteLogoDataUri || settings.topBannerDataUri) ? `<img src="${esc(settings.siteLogoDataUri || settings.topBannerDataUri)}" alt="SheCan" class="sc-h4-logo" />` : `<span class="sc-h3-wordmark">SheCan<span aria-hidden="true">.</span></span>`}</a>
         <div class="sc-h4-actions">
           <a class="sc-h4-fav" href="${favHref}" aria-label="המועדפות שלי" title="המועדפות שלי">${railIcon("heart", 22)}${favCount ? `<span class="sc-h4-favn">${favCount}</span>` : ""}</a>
-          <a class="sc-h4-my" href="${myHref}" title="אזור אישי">${railIcon("user", 22)}<span class="sc-h4-mylabel">אזור אישי</span></a>
+          <a class="sc-h4-my" href="${myHref}" title="${myLabel}">${railIcon("user", 22)}<span class="sc-h4-mylabel">${myLabel}</span></a>
           <a class="sc-h4-pub" href="/join"><span aria-hidden="true">📣</span> פרסום עסק</a>
           <button type="button" class="sc-h3-menu${opts.noRail ? " sc-h3-menu-always" : ""}" id="scBurger" aria-label="תפריט" aria-expanded="false" aria-controls="scMobileMenu" onclick="scToggleMobileMenu()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
@@ -505,7 +504,7 @@ function nav(session, opts) {
           ${NFN ? `<a class="nav-link" href="/">דף הבית</a>` : ""}
           <a class="nav-link" href="/search"><span>חיפוש</span><span aria-hidden="true" style="color:var(--rose-dark);">🔍</span></a>
           <a class="nav-link" href="/deals">הטבות</a>
-          ${NFN ? `<a class="nav-link" href="/about">אודות</a>` : `<details class="sc-more sc-more-community">
+          ${NFN ? `${mode.extraPagesEnabled() ? `<a class="nav-link" href="/jobs">דרושות</a><a class="nav-link" href="/stories">סיפורי השראה</a>` : ""}<a class="nav-link" href="/about">אודות</a>` : `<details class="sc-more sc-more-community">
             <summary class="nav-link nav-link-community">קהילה ▾${communityBadge}${arenaBadge}</summary>
             <div class="sc-more-menu">
               <a href="/community">👥 קהילת SheCan${communityBadge}</a>
@@ -518,7 +517,6 @@ function nav(session, opts) {
             <summary class="nav-link">עוד ▾</summary>
             <div class="sc-more-menu">
               <a href="/influencers">${pluralName}</a>
-              <a href="/patternmakers">✂️ מודליסטיות</a>
               <a href="/jobs">💼 דרושות</a>
               <a href="/about">מי אנחנו</a>
             </div>
@@ -1573,6 +1571,16 @@ form .field{margin-bottom:6px;}
 /* --- מודעות צמודות לשוליים: התוכן הראשי מתרחב ונשאר ממורכז --- */
 .container.sc-wide{max-width:none;padding:0 10px;}
 .page-with-sidebars .main-col{max-width:980px;margin-inline:auto;}
+/* update168: מודעות חיצוניות - נקי, בלי מסגרת כבדה. מוסתרות במסכים צרים (שם העמודות הצדדיות קטנות) - שורת דף הבית כן מוצגת */
+.sc-extad{position:relative;margin:0 0 14px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #f0e8e2;line-height:0;}
+.sc-extad img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;}
+.sc-extad-tag{position:absolute;top:4px;left:4px;font-size:10px;line-height:1.3;background:rgba(255,255,255,.85);color:#9a8b83;padding:0 6px;border-radius:6px;}
+.sc-extad-home-wrap{max-width:980px;margin:18px auto;padding:0 4px;}
+.sc-extad-home{margin:0 0 12px;}
+.sc-extad-home img{max-height:280px;}
+@media (max-width:960px){ .side-col .sc-extad-stack{display:none;} }
+.sc-link-strong{color:#8B4A3A;font-weight:800;text-decoration:underline;text-underline-offset:3px;}
+.sc-link-strong:hover{opacity:.8;}
 /* --- מודעת דרייברים: שורה דקה, מופיעה רק כשיש תמונה --- */
 .sc-drv-ad{text-align:center;padding:8px 10px 0;line-height:0;}
 .sc-drv-ad img{max-height:56px;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:8px;}
@@ -2081,6 +2089,49 @@ function catBarHtml(d) {
   </script>`;
 }
 
+// ---- update168: מודעות חיצוניות (תמונות שהמנהלת מעלה - לא גוגל), בצד ימין / שמאל / שורת דף הבית ----
+// d.settings.extAds = [{ id, img, link, slot: "right"|"left"|"home", pages: "*" | ["home","search",...], active, order, netfree, alt }]
+const EXT_AD_PAGES = [
+  ["home", "דף הבית"], ["search", "חיפוש"], ["deals", "הטבות"], ["jobs", "דרושות"], ["stories", "סיפורי השראה"],
+  ["community", "קהילה"], ["arena", "זירה"], ["business", "עמודי עסקים"], ["about", "מי אנחנו / אודות"], ["other", "שאר העמודים"],
+];
+function extAdPageKey(p) {
+  p = String(p || "/");
+  if (p === "/" || p === "") return "home";
+  if (/^\/search/.test(p)) return "search";
+  if (/^\/deals/.test(p)) return "deals";
+  if (/^\/jobs/.test(p)) return "jobs";
+  if (/^\/stories/.test(p)) return "stories";
+  if (/^\/community/.test(p)) return "community";
+  if (/^\/arena/.test(p)) return "arena";
+  if (/^\/freelancer\//.test(p)) return "business";
+  if (/^\/(about|support)/.test(p)) return "about";
+  return "other";
+}
+function extAdsFor(d, slot) {
+  const list = (d.settings && Array.isArray(d.settings.extAds)) ? d.settings.extAds : [];
+  const key = extAdPageKey(mode.currentPath());
+  const nf = mode.isNetfree();
+  return list
+    .filter((a) => a && a.img && a.active !== false && a.slot === slot && (!nf || a.netfree === true) && (a.pages === "*" || (Array.isArray(a.pages) && a.pages.includes(key))))
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+}
+function extAdHtml(a, cls) {
+  const src = imgSrc(a.img);
+  if (!src) return "";
+  const img = `<img src="${esc(src)}" alt="${esc(a.alt || "מודעה")}" loading="lazy" />`;
+  const inner = a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener sponsored">${img}</a>` : img;
+  return `<div class="sc-extad ${cls}">${inner}<span class="sc-extad-tag">מודעה</span></div>`;
+}
+function extAdsSideHtml(d, side) {
+  const ads = extAdsFor(d, side);
+  return ads.length ? `<div class="sc-extad-stack">${ads.map((a) => extAdHtml(a, "sc-extad-side")).join("")}</div>` : "";
+}
+function homeExtAdHtml(d) {
+  const ads = extAdsFor(d, "home");
+  return ads.length ? `<div class="sc-extad-home-wrap">${ads.map((a) => extAdHtml(a, "sc-extad-home")).join("")}</div>` : "";
+}
+
 function sidebarColumnsHtml(d) {
   if (mode.isNetfree()) {
     // מודעות/נותנות חסות של נטפרי נפרדות לגמרי מהאתר הראשי - דגלים משלהן (netfreeSponsor / netfreeAd).
@@ -2090,7 +2141,7 @@ function sidebarColumnsHtml(d) {
       ...d.freelancers.filter((f) => ok(f) && f.netfreeAd && !f.netfreeSponsor).map((f) => ({ f, kind: "ad" })),
     ];
     const nfCard = (it) => (it.kind === "sponsor" ? sponsorCardHtml(it.f, d) : adCardHtml(it.f, d, null));
-    const nfCol = (list, cls) => `<div class="side-col ${cls}"><div class="side-stack">${list.map(nfCard).join("")}</div></div>`;
+    const nfCol = (list, cls) => `<div class="side-col ${cls}">${extAdsSideHtml(d, cls === "side-col-right" ? "right" : "left")}<div class="side-stack">${list.map(nfCard).join("")}</div></div>`;
     return nfCol(nfItems.filter((_, i) => i % 2 === 0), "side-col-right") + nfCol(nfItems.filter((_, i) => i % 2 === 1), "side-col-left");
   }
   const eligible = (f) => f.status === "approved" && f.active !== false;
@@ -2111,6 +2162,7 @@ function sidebarColumnsHtml(d) {
   const cardHtml = (item) => (item.kind === "sponsor" ? sponsorCardHtml(item.f, d) : adCardHtml(item.f, d, item.listing));
   const col = (list, cls) => `
   <div class="side-col ${cls}">
+    ${extAdsSideHtml(d, cls === "side-col-right" ? "right" : "left")}
     <div class="side-stack">${list.length ? list.map(cardHtml).join("") : ""}</div>
   </div>`;
   return col(right, "side-col-right") + col(left, "side-col-left");
@@ -2243,7 +2295,8 @@ ${NF ? "" : '<link rel="manifest" href="/manifest.json" />'}
 <meta name="apple-mobile-web-app-title" content="${esc(siteName)}" />
 <style>${CSS}</style>
 ${embedHead}
-${d.settings.siteBackgroundImageDataUri ? `<style>body{background-image:url('${imgSrc(d.settings.siteBackgroundImageDataUri) || ""}');background-size:cover;background-position:top center;background-repeat:no-repeat;background-attachment:fixed;}</style>` : ""}
+<style>body{background-color:#FCFAF7;}</style>
+${d.settings.siteBackgroundImageDataUri ? `<style>body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url('${imgSrc(d.settings.siteBackgroundImageDataUri) || ""}') top center/cover no-repeat;opacity:.16;}</style>` : ""}
 </head>
 <body>
 <a href="#main-content" class="skip-link">דלגי לתוכן הראשי</a>
@@ -4308,4 +4361,4 @@ function scToggleMobileMenu(force){
   return NF ? pageHtml.replace(/\/\*SC_CM_START\*\/[\s\S]*?\/\*SC_CM_END\*\//g, "").replace(/\.sc-cm-[a-z-]+[^{]*\{[^}]*\}\n?/g, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (m) => m.replace(/\/\*[\s\S]*?\*\//g, "")) : pageHtml;
 }
 
-module.exports = { homeCirclesHtml, page, esc, categoryIcon, cityAutocompleteHtml, breadcrumbHtml, featuredStripHtml, imgSrc, IMG_CACHE, statusCirclesList };
+module.exports = { homeExtAdHtml, EXT_AD_PAGES, homeCirclesHtml, page, esc, categoryIcon, cityAutocompleteHtml, breadcrumbHtml, featuredStripHtml, imgSrc, IMG_CACHE, statusCirclesList };
