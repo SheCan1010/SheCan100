@@ -11358,6 +11358,7 @@ route("GET", "/admin", async (req, res, params, query, ctx) => {
     <div style="background:#fbf5ee;border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.7;font-size:14px;">
       <strong>📐 הגדלים המומלצים:</strong><br>
       • <strong>צד ימין / שמאל:</strong> העמודה ברוחב 200 פיקסל. מעלים תמונה ברוחב <strong>400 פיקסל</strong> (לחדות על מסכים חדים) ובגובה <strong>500–800</strong> – למשל <strong>400×500</strong> (מודעה קטנה) או <strong>400×800</strong> (מודעה גבוהה). האתר מציג אותה עד גובה 460 פיקסל ולא יותר - כדי שלא תתפוס מקום.<br>
+      • <strong>שני הצדדים תמיד מלאים:</strong> אפשר לבחור "בשני הצדדים", ואם העלית מודעה רק לצד אחד - היא תופיע גם בצד השני, כדי שלא יישאר צד ריק.<br>
       • <strong>איפה זה מופיע:</strong> במסכים רחבים (מעל 1600 פיקסל) המודעה יושבת בשוליים הקיצוניים של המסך, בנפרד לגמרי מכרטיסי העסקים. במסכים בינוניים היא יושבת בראש עמודת הצד. כשאת מחוברת כמנהלת ואין מודעה, תראי בשוליים מסגרת "מקום פנוי" (רק את רואה אותה).<br>
       • <strong>שורה בדף הבית:</strong> תמונה רחבה <strong>1600×400</strong> (יחס 4:1), מתפרשת על כל רוחב אמצע הדף ומוצגת עד גובה 340 פיקסל.<br>
       • <strong>סרטון קצר:</strong> MP4 (או WebM), 5–15 שניות, בלי צורך בקול (הוא מתנגן בלי קול ובלופ), באותו יחס גובה-רוחב כמו תמונה (למשל 400×800). עדיף עד כ-5MB כדי שייטען מהר (המקסימום 30MB).<br>
@@ -11366,10 +11367,10 @@ route("GET", "/admin", async (req, res, params, query, ctx) => {
     </div>
     ${(() => {
       const ads = Array.isArray(d.settings.extAds) ? d.settings.extAds : [];
-      const slotLabel = { right: "צד ימין", left: "צד שמאל", home: "שורה בדף הבית" };
+      const slotLabel = { both: "בשני הצדדים (ימין ושמאל)", right: "צד ימין", left: "צד שמאל", home: "שורה בדף הבית" };
       const form = (a) => {
         const isNew = !a;
-        const A = a || { slot: "right", pages: "*", active: true, order: 1, netfree: false };
+        const A = a || { slot: "both", pages: "*", active: true, order: 1, netfree: false };
         const all = A.pages === "*";
         return `<form method="post" action="/admin/ext-ads/save" enctype="multipart/form-data" style="border:1px solid #eadfd6;border-radius:12px;padding:12px;margin:12px 0;background:#fff;">
           ${isNew ? `<h4 style="margin:0 0 8px;">➕ מודעה חדשה</h4>` : `<input type="hidden" name="id" value="${esc(A.id)}" />`}
@@ -12670,7 +12671,7 @@ route("POST", "/admin/ext-ads/save", async (req, res, params, query, ctx) => {
   ad.link = /^https?:\/\//i.test(link) ? link : "";
   ad.alt = String(body.get("alt") || "").trim().slice(0, 120);
   const slot = String(body.get("slot") || "right");
-  ad.slot = ["right", "left", "home"].includes(slot) ? slot : "right";
+  ad.slot = ["right", "left", "home", "both"].includes(slot) ? slot : "right";
   if (body.get("pagesMode") === "some") {
     const picked = EXT_AD_PAGES.map((x) => x[0]).filter((k) => body.get("pg_" + k) === "1");
     ad.pages = picked.length ? picked : "*";
