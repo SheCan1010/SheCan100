@@ -11360,7 +11360,9 @@ route("GET", "/admin", async (req, res, params, query, ctx) => {
       • <strong>צד ימין / שמאל:</strong> העמודה ברוחב 200 פיקסל. מעלים תמונה ברוחב <strong>400 פיקסל</strong> (לחדות על מסכים חדים) ובגובה <strong>500–800</strong> – למשל <strong>400×500</strong> (מודעה קטנה) או <strong>400×800</strong> (מודעה גבוהה). האתר מציג אותה עד גובה 460 פיקסל ולא יותר - כדי שלא תתפוס מקום.<br>
       • <strong>איפה זה מופיע:</strong> במסכים רחבים (מעל 1600 פיקסל) המודעה יושבת בשוליים הקיצוניים של המסך, בנפרד לגמרי מכרטיסי העסקים. במסכים בינוניים היא יושבת בראש עמודת הצד. כשאת מחוברת כמנהלת ואין מודעה, תראי בשוליים מסגרת "מקום פנוי" (רק את רואה אותה).<br>
       • <strong>שורה בדף הבית:</strong> תמונה רחבה <strong>1200×300</strong> (יחס 4:1), מוצגת עד גובה 280 פיקסל.<br>
-      • קבצי JPG / PNG / WebP, עדיף עד כ-300KB כדי שהדף ייטען מהר (המקסימום הוא 8MB). רקע בהיר ונקי ומעט טקסט - נראה הכי טוב.
+      • <strong>סרטון קצר:</strong> MP4 (או WebM), 5–15 שניות, בלי צורך בקול (הוא מתנגן בלי קול ובלופ), באותו יחס גובה-רוחב כמו תמונה (למשל 400×800). עדיף עד כ-5MB כדי שייטען מהר (המקסימום 30MB).<br>
+      • <strong>כמה מודעות באותו מקום:</strong> אם תעלי כמה מודעות לאותו צד באותם עמודים - הן יתחלפו ביניהן כל כמה שניות (אחת בכל פעם), כדי שהמקום יישאר נקי.<br>
+      • קבצי JPG / PNG / WebP, עדיף עד כ-300KB כדי שהדף ייטען מהר (המקסימום לתמונה הוא 8MB). רקע בהיר ונקי ומעט טקסט - נראה הכי טוב.
     </div>
     ${(() => {
       const ads = Array.isArray(d.settings.extAds) ? d.settings.extAds : [];
@@ -11371,8 +11373,8 @@ route("GET", "/admin", async (req, res, params, query, ctx) => {
         const all = A.pages === "*";
         return `<form method="post" action="/admin/ext-ads/save" enctype="multipart/form-data" style="border:1px solid #eadfd6;border-radius:12px;padding:12px;margin:12px 0;background:#fff;">
           ${isNew ? `<h4 style="margin:0 0 8px;">➕ מודעה חדשה</h4>` : `<input type="hidden" name="id" value="${esc(A.id)}" />`}
-          ${(!isNew && A.img) ? `<div style="margin-bottom:8px;"><img src="${esc(imgSrc(A.img) || "")}" alt="" style="max-width:140px;max-height:140px;border-radius:8px;border:1px solid #eee;" /> <span class="muted">${esc(slotLabel[A.slot] || "")}${A.active === false ? " · כבויה" : ""}</span></div>` : ""}
-          <label>תמונה${isNew ? "" : " (להחלפה - לא חובה)"}<input type="file" name="img" accept="image/*" ${isNew ? "required" : ""} /></label>
+          ${(!isNew && A.img) ? `<div style="margin-bottom:8px;">${A.type === "video" ? `<video src="${esc(A.img)}" muted loop playsinline controls style="max-width:140px;max-height:160px;border-radius:8px;border:1px solid #eee;"></video>` : `<img src="${esc(imgSrc(A.img) || "")}" alt="" style="max-width:140px;max-height:140px;border-radius:8px;border:1px solid #eee;" />`} <span class="muted">${esc(slotLabel[A.slot] || "")}${A.active === false ? " · כבויה" : ""}</span></div>` : ""}
+          <label>תמונה או סרטון קצר${isNew ? "" : " (להחלפה - לא חובה)"}<input type="file" name="img" accept="image/*,video/mp4,video/webm" ${isNew ? "required" : ""} /></label>
           <label style="display:block;margin-top:8px;">קישור בלחיצה (לא חובה)<input type="text" name="link" value="${esc(A.link || "")}" placeholder="https://..." /></label>
           <label style="display:block;margin-top:8px;">טקסט חלופי לתמונה (לנגישות, לא חובה)<input type="text" name="alt" value="${esc(A.alt || "")}" maxlength="120" /></label>
           <label style="display:block;margin-top:8px;">איפה תופיע?
@@ -12653,13 +12655,17 @@ route("POST", "/admin/ext-ads/save", async (req, res, params, query, ctx) => {
   d.settings.extAds = Array.isArray(d.settings.extAds) ? d.settings.extAds : [];
   const id = String(body.get("id") || "").trim();
   let ad = id ? d.settings.extAds.find((x) => x.id === id) : null;
-  const dataUri = fileToDataUri(body.files.img, MAX_UPLOAD_BYTES);
+  const upFile = body.files.img;
+  const saved = saveStatusFile(upFile);
+  const hadFile = !!(upFile && upFile.data && upFile.data.length);
+  if (hadFile && !saved) return redirect(res, `/admin?err=${encodeURIComponent("הקובץ לא נתמך או גדול מדי. תמונה (JPG/PNG/WebP/GIF) עד 8MB, או סרטון MP4/WebM עד 30MB.")}#ext-ads`);
+  const dataUri = saved ? saved.url : null;
   if (!ad) {
-    if (!dataUri) return redirect(res, `/admin?err=${encodeURIComponent("צריך להעלות תמונה למודעה חדשה.")}#ext-ads`);
+    if (!dataUri) return redirect(res, `/admin?err=${encodeURIComponent("צריך להעלות תמונה או סרטון למודעה חדשה.")}#ext-ads`);
     ad = { id: "ad" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: new Date().toISOString() };
     d.settings.extAds.push(ad);
   }
-  if (dataUri) ad.img = dataUri;
+  if (dataUri) { ad.img = dataUri; ad.type = saved.type; }
   const link = String(body.get("link") || "").trim().slice(0, 500);
   ad.link = /^https?:\/\//i.test(link) ? link : "";
   ad.alt = String(body.get("alt") || "").trim().slice(0, 120);

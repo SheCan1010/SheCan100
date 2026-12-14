@@ -487,6 +487,7 @@ function nav(session, opts) {
     ${NFN ? "" : `<header class="site-header sc-h4" role="banner" id="scSiteHeader">
       <div class="sc-h4-inner">
         <a href="/" class="sc-h4-brand" aria-label="SheCan - דף הבית"><span class="sc-bsd">בס"ד</span>${settings.siteLogoDataUri ? `<img src="${esc(settings.siteLogoDataUri)}" alt="SheCan" class="sc-h4-logo" />` : settings.topBannerDataUri ? `<span class="sc-h4-logobox"><img src="${esc(settings.topBannerDataUri)}" alt="SheCan" class="sc-h4-logo" /></span>` : `<span class="sc-h3-wordmark">SheCan<span aria-hidden="true">.</span></span>`}</a>
+        <nav class="sc-h4-nav" aria-label="ניווט ראשי"><a href="/search">חיפוש</a><a href="/deals">הטבות</a><a href="/jobs">דרושות</a><a href="/stories">סיפורי השראה</a><a href="/arena">זירה</a></nav>
         <div class="sc-h4-actions">
           <a class="sc-h4-fav" href="${favHref}" aria-label="המועדפות שלי" title="המועדפות שלי">${railIcon("heart", 22)}${favCount ? `<span class="sc-h4-favn">${favCount}</span>` : ""}</a>
           <a class="sc-h4-my" href="${myHref}" title="${myLabel}">${railIcon("user", 22)}<span class="sc-h4-mylabel">${myLabel}</span></a>
@@ -1552,6 +1553,11 @@ form .field{margin-bottom:6px;}
 /* לוגו מרובע (באנר עליון) - מוצג כפס קטן ורחב (חיתוך מרכזי), כדי שלא יתפוס את כל החלק העליון */
 .sc-h4-logobox{position:relative;width:176px;height:60px;overflow:hidden;border-radius:12px;display:block;background:#F0E9E3;}
 .sc-h4-logobox .sc-h4-logo{position:absolute;left:50%;top:50%;width:320px;height:320px;max-width:none;transform:translate(-50%,-50%);}
+.sc-h4-nav{display:none;align-self:flex-start;align-items:center;gap:26px;padding-top:26px;}
+.sc-h4-nav a{font-size:16px;font-weight:700;color:#7A5F55;padding:6px 2px;border-bottom:2px solid transparent;white-space:nowrap;}
+.sc-h4-nav a:hover{border-bottom-color:#B08478;}
+@media (min-width:900px){.sc-h4-nav{display:flex;}}
+@media (max-width:1100px){.sc-h4-nav{gap:16px;}.sc-h4-nav a{font-size:15px;}}
 .sc-h4-actions{display:flex;align-items:center;gap:8px;padding-top:22px;}
 .sc-h4-fav{position:relative;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #E6D3CC;color:#B08478;display:flex;align-items:center;justify-content:center;}
 .sc-h4-fav:hover,.sc-h4-my:hover{background:#fff7f0;}
@@ -1575,20 +1581,25 @@ form .field{margin-bottom:6px;}
 .page-with-sidebars .main-col{max-width:980px;margin-inline:auto;}
 /* update168: מודעות חיצוניות - נקי, בלי מסגרת כבדה. מוסתרות במסכים צרים (שם העמודות הצדדיות קטנות) - שורת דף הבית כן מוצגת */
 .sc-extad{position:relative;margin:0 0 14px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #f0e8e2;line-height:0;}
-.sc-extad img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;}
+.sc-extad img,.sc-extad video{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;}
 .sc-extad-tag{position:absolute;top:4px;left:4px;font-size:10px;line-height:1.3;background:rgba(255,255,255,.85);color:#9a8b83;padding:0 6px;border-radius:6px;}
 .sc-extad-home-wrap{max-width:980px;margin:18px auto;padding:0 4px;}
 .sc-extad-home{margin:0 0 12px;}
-.sc-extad-home img{max-height:280px;}
+.sc-extad-home img,.sc-extad-home video{max-height:280px;}
 @media (max-width:960px){ .side-col .sc-extad-stack{display:none;} }
 .sc-edge{display:none;}
 .page-with-sidebars .sc-edge-right{order:0;}
 .page-with-sidebars .sc-edge-left{order:4;}
-@media (min-width:1600px){
-  .sc-edge{display:block;flex:0 0 170px;width:170px;position:sticky;top:10px;align-self:flex-start;max-height:calc(100vh - 20px);overflow:hidden;}
-  .sc-edge .sc-extad img{max-height:min(640px,calc(100vh - 40px));}
+@media (min-width:1200px){
+  .sc-edge{display:block;flex:0 0 130px;width:130px;position:sticky;top:10px;align-self:flex-start;max-height:calc(100vh - 20px);overflow:hidden;}
+  .sc-edge .sc-extad img,.sc-edge .sc-extad video{max-height:min(640px,calc(100vh - 40px));}
   .side-col .sc-extad-stack{display:none;}
 }
+@media (min-width:1200px) and (max-width:1599px){
+  .page-with-sidebars{gap:12px;}
+  .page-with-sidebars .side-col{width:172px;}
+}
+@media (min-width:1600px){ .sc-edge{flex-basis:170px;width:170px;} }
 .sc-extad-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:260px;border:2px dashed #C9B3A8;border-radius:12px;color:#9A8278;font-size:13px;text-align:center;line-height:1.5;padding:10px;}
 .sc-extad-ph span{font-size:11px;opacity:.8;}
 .sc-link-strong{color:#8B4A3A;font-weight:800;text-decoration:underline;text-underline-offset:3px;}
@@ -2133,25 +2144,29 @@ function extAdsFor(d, slot) {
 function extAdHtml(a, cls) {
   const src = imgSrc(a.img);
   if (!src) return "";
-  const img = `<img src="${esc(src)}" alt="${esc(a.alt || "מודעה")}" loading="lazy" />`;
-  const inner = a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener sponsored">${img}</a>` : img;
+  const media = a.type === "video"
+    ? `<video src="${esc(src)}" muted loop playsinline preload="metadata" ${a.alt ? `aria-label="${esc(a.alt)}"` : ""}></video>`
+    : `<img src="${esc(src)}" alt="${esc(a.alt || "מודעה")}" loading="lazy" />`;
+  const inner = a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener sponsored">${media}</a>` : media;
   return `<div class="sc-extad ${cls}">${inner}<span class="sc-extad-tag">מודעה</span></div>`;
 }
+// כמה מודעות באותו מקום - מוצגת אחת בכל פעם ומתחלפת כל כמה שניות (וידאו מתנגן בלי קול, בלופ, רק כשהוא מוצג).
+const EXT_AD_ROTATE_JS = `<script>(function(){var s=document.currentScript,c=s&&s.previousElementSibling;if(!c)return;var it=[].slice.call(c.querySelectorAll(".sc-extad"));function play(el,on){var v=el.querySelector("video");if(!v)return;try{if(on){v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();}catch(e){}}if(it.length<2){if(it[0])play(it[0],true);return;}var i=0;it.forEach(function(e,k){e.style.display=k?"none":"";});play(it[0],true);if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;setInterval(function(){if(document.hidden)return;play(it[i],false);it[i].style.display="none";i=(i+1)%it.length;it[i].style.display="";play(it[i],true);},9000);})();</script>`;
 function extAdsSideHtml(d, side) {
   const ads = extAdsFor(d, side);
-  return ads.length ? `<div class="sc-extad-stack">${ads.map((a) => extAdHtml(a, "sc-extad-side")).join("")}</div>` : "";
+  return ads.length ? `<div class="sc-extad-stack">${ads.map((a) => extAdHtml(a, "sc-extad-side")).join("")}</div>${EXT_AD_ROTATE_JS}` : "";
 }
 // עמודות מודעות חיצוניות בשולי המסך (מסכים רחבים, מעל 1600px) - נפרדות לגמרי מכרטיסי העסקים. מנהלת מחוברת רואה מסגרת "מקום פנוי".
 function extAdsEdgeHtml(d, side, isAdmin) {
   const ads = extAdsFor(d, side);
   const inner = ads.length
-    ? ads.map((a) => extAdHtml(a, "sc-extad-edge-ad")).join("")
+    ? `<div class="sc-extad-edgebox">${ads.map((a) => extAdHtml(a, "sc-extad-edge-ad")).join("")}</div>${EXT_AD_ROTATE_JS}`
     : (isAdmin ? `<a class="sc-extad-ph" href="/admin#ext-ads">מקום פנוי למודעה חיצונית<br><b>${side === "right" ? "שול ימין" : "שול שמאל"}</b><br>מומלץ 400×800<br><span>(רק את רואה את זה)</span></a>` : "");
   return inner ? `<aside class="sc-edge sc-edge-${side}" aria-label="מודעות">${inner}</aside>` : "";
 }
 function homeExtAdHtml(d) {
   const ads = extAdsFor(d, "home");
-  return ads.length ? `<div class="sc-extad-home-wrap">${ads.map((a) => extAdHtml(a, "sc-extad-home")).join("")}</div>` : "";
+  return ads.length ? `<div class="sc-extad-home-wrap">${ads.map((a) => extAdHtml(a, "sc-extad-home")).join("")}</div>${EXT_AD_ROTATE_JS}` : "";
 }
 
 function sidebarColumnsHtml(d) {
@@ -2317,7 +2332,7 @@ ${NF ? "" : '<link rel="manifest" href="/manifest.json" />'}
 <meta name="apple-mobile-web-app-title" content="${esc(siteName)}" />
 <style>${CSS}</style>
 ${embedHead}
-<style>body{background-color:#F6F0E9;}</style>
+<style>body{background-color:#F9F4EE;}</style>
 ${d.settings.siteBackgroundImageDataUri ? `<style>body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url('${imgSrc(d.settings.siteBackgroundImageDataUri) || ""}') top center/cover no-repeat;opacity:.34;}</style>` : ""}
 </head>
 <body>
