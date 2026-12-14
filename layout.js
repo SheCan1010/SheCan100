@@ -1565,7 +1565,7 @@ form .field{margin-bottom:6px;}
 @media (max-width:960px){
   .sc-extad-mob{display:block;margin:6px 0 4px;}
   .sc-extad-m{margin:0;border-radius:10px;}
-  .sc-extad-m img,.sc-extad-m video{width:100%;height:auto;max-height:74px;object-fit:cover;}
+  .sc-extad-m img,.sc-extad-m video{width:100%;height:auto;max-height:74px;object-fit:cover;object-position:center;}
 }
 .sc-edge{display:none;}
 .page-with-sidebars .sc-edge-right{order:0;}
@@ -2160,7 +2160,12 @@ function extAdsEdgeHtml(d, side, isAdmin) {
 }
 // פס מודעה דק בטלפון (מסכים עד 960px) - בראש תוכן העמוד, מתחלף אם יש כמה. במסכים גדולים לא מוצג (שם יש מודעות בשוליים).
 function extAdsMobileHtml(d) {
-  const ads = extAdsFor(d, "mobile");
+  let ads = extAdsFor(d, "mobile");
+  if (!ads.length) {
+    // אין מודעה ייעודית לטלפון - מציגים בפס את מודעות השוליים (ימין/שמאל) כדי שגם בטלפון יראו אותן.
+    const seen = new Set();
+    ads = [...extAdsFor(d, "right"), ...extAdsFor(d, "left")].filter((a) => { const k = a.id || a.img; if (seen.has(k)) return false; seen.add(k); return true; });
+  }
   return ads.length ? `<div class="sc-extad-mob"><div class="sc-extad-mobbox">${ads.map((a) => extAdHtml(a, "sc-extad-m")).join("")}</div>${EXT_AD_ROTATE_JS}</div>` : "";
 }
 function homeExtAdHtml(d) {
