@@ -22,6 +22,22 @@ function createSession(role, id) {
   return sid;
 }
 
+// מצב "פעולה כמשתמשת" למנהלת: הסשן עובר זמנית לזהות של לקוחה/עצמאית, ו-actAs שומר את הדרך חזרה למנהלת.
+function actAs(sid, role, id, label) {
+  const s = sessions.get(sid);
+  if (!s) return false;
+  const adminId = s.actAs ? s.actAs.adminId : (s.role === "admin" ? s.id : null);
+  if (!adminId) return false;
+  sessions.set(sid, { role, id, actAs: { adminId, label: String(label || "") } });
+  return true;
+}
+function stopActAs(sid) {
+  const s = sessions.get(sid);
+  if (!s || !s.actAs) return false;
+  sessions.set(sid, { role: "admin", id: s.actAs.adminId });
+  return true;
+}
+
 function getSession(sid) {
   if (!sid) return null;
   return sessions.get(sid) || null;
@@ -63,7 +79,7 @@ function parseCookies(req) {
   return out;
 }
 
-module.exports = {
+module.exports = { actAs, stopActAs,
   hashPassword, verifyPassword, createSession, getSession, destroySession, parseCookies,
   createResetToken, consumeResetToken,
 };

@@ -65,6 +65,7 @@ const ACCOUNT_GET = [
 const ACCOUNT_POST = [
   /^\/join$/, /^\/signup$/, /^\/login$/, /^\/forgot-password$/, /^\/reset-password$/,
   /^\/account\/update-name$/, /^\/account\/resend-verification$/,
+  /^\/api\/ai-description$/,
   /^\/freelancer-dashboard$/, /^\/freelancer-dashboard\/listing\/add$/, /^\/freelancer-dashboard\/listing\/[^/]+$/,
 ];
 function accountsEnabled() { return settings().netfreeAccountsEnabled !== false; }
