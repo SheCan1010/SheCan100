@@ -259,7 +259,7 @@ function dealsTickerHtml() {
   // המפריד בין ההטבות - לפי בקשה מפורשת, כשיש לוגו מותאם מועלה (ר' settings.siteLogoDataUri,
   // אותו לוגו בדיוק כמו בסרגל העליון) מציגים אותו מוקטן במקום הנקודה "•"; בלי לוגו מועלה
   // (ברירת המחדל) נשארים עם הנקודה הרגילה, כדי שהבאנר לעולם לא יישאר בלי מפריד כלשהו.
-  const tickerLogo = NFT ? d.settings.netfreeLogoDataUri : d.settings.siteLogoDataUri;
+  const tickerLogo = d.settings.siteLogoDataUri;
   const tickerSep = tickerLogo
     ? `<span class="deals-ticker-sep deals-ticker-sep-logo"><img src="${tickerLogo}" alt="" /></span>`
     : `<span class="deals-ticker-sep">•</span>`;
@@ -334,7 +334,7 @@ function netfreeFooter() {
   return `
   <footer class="site-footer" role="contentinfo">
     <div class="container footer-inner">
-      <div>${esc(brand)}</div>
+      <div>${esc(brand)} <span aria-hidden="true" style="color:var(--danger);">♥</span> כל העצמאיות. כל התחומים. מקום אחד.</div>
       <nav class="footer-links" aria-label="קישורי תחתית"><a href="/about">אודות</a> · <a href="/terms">תקנון</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/accessibility">הצהרת נגישות</a>${mail ? ` · <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ""}</nav>
     </div>
   </footer>`;
@@ -492,10 +492,10 @@ function nav(session, opts) {
     ${`<header class="site-header sc-h4" role="banner" id="scSiteHeader">
       <div class="sc-h4-inner">
         <a href="/" class="sc-h4-brand" aria-label="${NFN ? esc(nfBrand) : "SheCan"} - דף הבית"><span class="sc-bsd">בס"ד</span>${NFN
-          ? (settings.netfreeLogoDataUri ? `<img src="${esc(imgSrc(settings.netfreeLogoDataUri))}" alt="${esc(nfBrand)}" class="sc-h4-logo" />` : `<picture><source media="(max-width:720px)" srcset="${DEFAULT_SITE_LOGO_M}" /><img src="${esc(imgSrc(DEFAULT_SITE_LOGO))}" alt="${esc(nfBrand)}" class="sc-h4-logo sc-h4-logo-def" /></picture>`)
-          : `${settings.siteLogoDataUri ? "" : `<picture><source media="(max-width:720px)" srcset="${DEFAULT_SITE_LOGO_M}" />`}<img src="${esc(settings.siteLogoDataUri ? imgSrc(settings.siteLogoDataUri) : imgSrc(DEFAULT_SITE_LOGO))}" alt="SheCan (שִׁיקֵן) - עצמאית נמצאת. לקוחה מוצאת." class="sc-h4-logo${settings.siteLogoDataUri ? "" : " sc-h4-logo-def"}" />${settings.siteLogoDataUri ? "" : "</picture>"}`}</a>
+          ? `${settings.siteLogoDataUri ? "" : `<picture><source media="(max-width:720px)" srcset="${DEFAULT_SITE_LOGO_M}" />`}<img src="${esc(settings.siteLogoDataUri ? imgSrc(settings.siteLogoDataUri) : imgSrc(DEFAULT_SITE_LOGO))}" alt="${esc(nfBrand)}" class="sc-h4-logo${settings.siteLogoDataUri ? "" : " sc-h4-logo-def"}" />${settings.siteLogoDataUri ? "" : "</picture>"}`
+          : `${settings.siteLogoDataUri ? "" : `<picture><source media="(max-width:720px)" srcset="${DEFAULT_SITE_LOGO_M}" />`}<img src="${esc(settings.siteLogoDataUri ? imgSrc(settings.siteLogoDataUri) : imgSrc(DEFAULT_SITE_LOGO))}" alt="SheCan (שִׁיקֵן) - כל העצמאיות. כל התחומים. מקום אחד." class="sc-h4-logo${settings.siteLogoDataUri ? "" : " sc-h4-logo-def"}" />${settings.siteLogoDataUri ? "" : "</picture>"}`}</a>
         <nav class="sc-h4-nav" aria-label="ניווט ראשי">${NFN
-          ? `<a href="/search">חיפוש</a><a href="/deals">הטבות</a>${mode.extraPagesEnabled() ? `<a href="/jobs">דרושות</a><a href="/stories">סיפורי השראה</a>` : ""}<a href="/about">אודות</a>`
+          ? `<a href="/search"><span aria-hidden="true">🔍</span> חיפוש</a><a href="/deals"><span aria-hidden="true">🎁</span> הטבות</a>${mode.extraPagesEnabled() ? `<a href="/jobs"><span aria-hidden="true">💼</span> דרושות</a><a href="/stories"><span aria-hidden="true">📖</span> סיפורי השראה</a>` : ""}<a href="/about"><span aria-hidden="true">ℹ️</span> אודות</a>`
           : `<a href="/search">חיפוש</a><a href="/deals">הטבות</a><a href="/jobs">דרושות</a><a href="/stories">סיפורי השראה</a><a href="/arena" class="sc-h4-arena"><span aria-hidden="true">🥊</span> הזירה</a>`}</nav>
         <div class="sc-h4-actions">
           ${NFN ? "" : `<a class="sc-h4-fav" href="${favHref}" aria-label="המועדפות שלי" title="המועדפות שלי">${railIcon("heart", 22)}${favCount ? `<span class="sc-h4-favn">${favCount}</span>` : ""}</a>`}
@@ -521,7 +521,7 @@ function footer() {
   return `
   <footer class="site-footer" role="contentinfo">
     <div class="container footer-inner">
-      <div>SheCan <span aria-hidden="true" style="color:var(--danger);">♥</span> עצמאית נמצאת. לקוחה מוצאת.</div>
+      <div>SheCan <span aria-hidden="true" style="color:var(--danger);">♥</span> כל העצמאיות. כל התחומים. מקום אחד.</div>
       <nav class="footer-links" aria-label="קישורי תחתית"><a href="/about">מי אנחנו</a> · <a href="/how-it-works">איך זה עובד</a> · <a href="/tools/pricing">מחשבון תמחור לעצמאיות</a> · <a href="/faq">שאלות נפוצות</a> · <a href="/reviews">מה אומרות עלינו</a> · <a href="/contact">דברו איתנו</a> · <a href="/coming-soon">COMING SOON</a> · <a href="/terms">תקנון</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/accessibility">הצהרת נגישות</a></nav>
     </div>
   </footer>`;
@@ -2168,9 +2168,18 @@ function extAdsFor(d, slot) {
   const list = (d.settings && Array.isArray(d.settings.extAds)) ? d.settings.extAds : [];
   const key = extAdPageKey(mode.currentPath());
   const nf = mode.isNetfree();
-  const pick = (match) => list
-    .filter((a) => a && a.img && a.active !== false && match(a.slot) && (!nf || a.netfree === true) && (a.pages === "*" || (Array.isArray(a.pages) && a.pages.includes(key))))
-    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  // קהל המודעה: "all" (ברירת מחדל - בשני האתרים), "main" (רק האתר הראשי), "netfree" (רק נטפרי).
+  // בנטפרי: אם יש מודעה ייעודית לנטפרי באותו מקום - מוצגת היא; אם אין - מוצגות אותן מודעות כמו באתר הראשי.
+  const aud = (a) => a.audience === "main" || a.audience === "netfree" ? a.audience : "all";
+  const sortAds = (arr) => arr.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const pick = (match) => {
+    const base = list.filter((a) => a && a.img && a.active !== false && match(a.slot) && (a.pages === "*" || (Array.isArray(a.pages) && a.pages.includes(key))));
+    if (nf) {
+      const own = base.filter((a) => aud(a) === "netfree");
+      return sortAds(own.length ? own : base.filter((a) => aud(a) === "all"));
+    }
+    return sortAds(base.filter((a) => aud(a) !== "netfree"));
+  };
   if (slot === "right" || slot === "left") {
     // שני הצדדים תמיד מלאים: מודעה שמוגדרת "בשני הצדדים" מופיעה בשניהם; ואם לצד אחד אין מודעה - מוצגות שם מודעות הצד השני.
     const mine = pick((sl) => sl === slot || sl === "both");
@@ -2400,7 +2409,7 @@ ${mainHtml}
 </div>
 </main>
 ${(!NF && !d.settings.driversAdDataUri && session && session.role === "admin") ? `<a class="sc-drv-ph" href="/admin">מקום פנוי למודעת הדרייברים (פס רחב על כל תחתית האתר, מומלץ 1600×160) - להעלאה בניהול. (רק את רואה את זה)</a>` : ""}
-${(!NF && d.settings.driversAdDataUri) ? (() => { const tel = /^[0-9+*#]{3,20}$/.test(d.settings.driversAdPhone || "") ? d.settings.driversAdPhone : ""; const href = tel ? `tel:${tel}` : (d.settings.driversAdLink || ""); const attrs = tel ? `href="${esc(href)}" aria-label="חיוג מהיר"` : `href="${esc(href)}" target="_blank" rel="noopener sponsored"`; return `<div class="sc-drv-ad"><${href ? "a " + attrs : "div"}><img src="${esc(d.settings.driversAdDataUri)}" alt="מודעה - דרייברים" loading="lazy" /></${href ? "a" : "div"}></div>`; })() : ""}
+${(d.settings.driversAdDataUri) ? (() => { const tel = /^[0-9+*#]{3,20}$/.test(d.settings.driversAdPhone || "") ? d.settings.driversAdPhone : ""; const href = tel ? `tel:${tel}` : (d.settings.driversAdLink || ""); const attrs = tel ? `href="${esc(href)}" aria-label="חיוג מהיר"` : `href="${esc(href)}" target="_blank" rel="noopener sponsored"`; return `<div class="sc-drv-ad"><${href ? "a " + attrs : "div"}><img src="${esc(d.settings.driversAdDataUri)}" alt="מודעה - דרייברים" loading="lazy" /></${href ? "a" : "div"}></div>`; })() : ""}
 ${footer()}
 <div class="sc-lightbox-overlay" id="scLightbox" onclick="scCloseLightbox(event)" role="dialog" aria-label="תצוגת תמונה מוגדלת" aria-modal="true">
   <button type="button" class="sc-lightbox-nav sc-lightbox-prev" id="scLightboxPrev" onclick="scLightboxStep(event,1)" style="display:none;" aria-label="התמונה הקודמת">›</button>
