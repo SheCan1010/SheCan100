@@ -1619,6 +1619,8 @@ form .field{margin-bottom:6px;}
 .sc-drv-ad{width:100%;margin:24px 0 0;padding:0;line-height:0;text-align:center;}
 .sc-drv-ad a,.sc-drv-ad div{display:block;}
 .sc-drv-ad img{display:block;width:100%;height:auto;max-height:170px;object-fit:cover;border-radius:0;}
+.sc-drv-links{display:flex;flex-wrap:wrap;background:#F3EDE8;line-height:1.4;}
+.sc-drv-ad .sc-drv-links a.sc-drv-save{display:block;flex:1 1 260px;padding:8px 12px;background:transparent;color:#7C5E54;font-size:13px;font-weight:bold;text-decoration:underline;text-align:center;}
 .sc-drv-ph{display:block;padding:14px;text-align:center;line-height:1.5;border:2px dashed #C9B3A8;color:#9A8278;font-size:13px;margin:24px 10px 0;border-radius:10px;}
 /* --- דף הבית --- */
 .sc-h4-search{max-width:640px;margin:20px auto 0;}
@@ -2436,7 +2438,7 @@ ${mainHtml}
 </div>
 </main>
 ${(!NF && !d.settings.driversAdDataUri && session && session.role === "admin") ? `<a class="sc-drv-ph" href="/admin">מקום פנוי למודעת הדרייברים (פס רחב על כל תחתית האתר, מומלץ 1600×160) - להעלאה בניהול. (רק את רואה את זה)</a>` : ""}
-${(d.settings.driversAdDataUri) ? (() => { const tel = /^[0-9+*#]{3,20}$/.test(d.settings.driversAdPhone || "") ? d.settings.driversAdPhone : ""; const href = tel ? `tel:${tel}` : (d.settings.driversAdLink || ""); const attrs = tel ? `href="${esc(href)}" aria-label="חיוג מהיר"` : `href="${esc(href)}" target="_blank" rel="noopener sponsored"`; return `<div class="sc-drv-ad"><${href ? "a " + attrs : "div"}><img src="${esc(d.settings.driversAdDataUri)}" alt="מודעה - דרייברים" loading="lazy" /></${href ? "a" : "div"}></div>`; })() : ""}
+${(d.settings.driversAdDataUri) ? (() => { const tel = /^[0-9+*#]{3,20}$/.test(d.settings.driversAdPhone || "") ? d.settings.driversAdPhone : ""; const href = tel ? `tel:${tel}` : (d.settings.driversAdLink || ""); const attrs = tel ? `href="${esc(href)}" aria-label="חיוג מהיר"` : `href="${esc(href)}" target="_blank" rel="noopener sponsored"`; return `<div class="sc-drv-ad"><${href ? "a " + attrs : "div"}><img src="${esc(d.settings.driversAdDataUri)}" alt="מודעה - דרייברים" loading="lazy" /></${href ? "a" : "div"}>${(() => { const ce = String(d.settings.contactEmail || "").trim(); const advHref = ce ? `mailto:${ce}?subject=${encodeURIComponent("פרסום מודעה ב-SheCan")}` : (NF ? "" : "/contact"); const advLink = advHref ? `<a class="sc-drv-save sc-drv-adv" href="${esc(advHref)}">📣 לפרסום מודעה באתר - לחצי כאן</a>` : ""; const saveLink = tel ? `<a class="sc-drv-save" href="/drivers.vcf">💾 לחצי לשמירת הדרייבר באנשי קשר - למקרה הצורך</a>` : ""; return (saveLink || advLink) ? `<div class="sc-drv-links">${saveLink}${advLink}</div>` : ""; })()}</div>`; })() : ""}
 ${footer()}
 <div class="sc-lightbox-overlay" id="scLightbox" onclick="scCloseLightbox(event)" role="dialog" aria-label="תצוגת תמונה מוגדלת" aria-modal="true">
   <button type="button" class="sc-lightbox-nav sc-lightbox-prev" id="scLightboxPrev" onclick="scLightboxStep(event,1)" style="display:none;" aria-label="התמונה הקודמת">›</button>

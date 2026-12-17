@@ -50,6 +50,7 @@ const ALLOWED_GET = [
   /^\/icons\/[^/]+$/,
   /^\/img\/[a-f0-9]{40}\.[a-z]+$/,
   /^\/signature\.svg$/,
+  /^\/drivers\.vcf$/,
   /^\/unsubscribe\/[a-f0-9]{32}$/,
   /^\/robots\.txt$/,
   /^\/sitemap\.xml$/,
