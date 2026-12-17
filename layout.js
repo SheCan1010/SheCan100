@@ -2594,6 +2594,7 @@ var SC_CATEGORY_ICONS = ${JSON.stringify(CATEGORY_ICONS)};
 var SC_VAPID_PUBLIC_KEY = ${JSON.stringify(VAPID_PUBLIC_KEY)};
 var SC_LOGGED_IN = ${JSON.stringify(!!session)};
 var SC_WANTS_PUSH = ${JSON.stringify(wantsPush)};
+var SC_PUSH_ASK = ${JSON.stringify(!!(session && !session.actAs && (session.role === "customer" || session.role === "freelancer")))};
 var SC_IS_ADMIN = ${JSON.stringify(!!(session && session.role === "admin"))};
 // "לתמיכה לחצי 💬" - כל עוד ספיר נמצאת באיזשהו עמוד ניהול (לא רק בשיחה עצמה), פינג שקט ברקע
 // כל 20 שניות מסמן אותה "מחוברת עכשיו" (ר' isAdminOnline/POST /admin/support/heartbeat
@@ -3416,6 +3417,38 @@ if (SC_LOGGED_IN && SC_WANTS_PUSH && "serviceWorker" in navigator && "PushManage
     return reg.pushManager.getSubscription();
   }).then(function(sub){ if (!sub) scEnablePush(); }).catch(function(){});
 }
+
+// ---- בקשת התראות עדינה למי שכבר מחוברת ועוד לא הפעילה (פעם ב-14 יום לכל היותר) ----
+(function(){
+  try {
+    if (${JSON.stringify(NF)} || !SC_PUSH_ASK || !SC_VAPID_PUBLIC_KEY) return;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+    if (Notification.permission !== "default") return;
+    var KEY = "scPushAskedAt";
+    var last = Number(localStorage.getItem(KEY) || 0);
+    if (last && Date.now() - last < 14 * 86400000) return;
+    navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){
+      if (sub) return;
+      setTimeout(function(){
+        if (document.getElementById("scMailPrompt") || document.getElementById("scA2hs") || document.getElementById("scPushAsk")) return;
+        var el = document.createElement("div");
+        el.id = "scPushAsk";
+        el.className = "sc-bottom-banner";
+        el.setAttribute("role", "region");
+        el.setAttribute("aria-label", "התראות");
+        el.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147482000;background:#fff;color:#4A3A34;border-top:1px solid #e6d9cf;box-shadow:0 -4px 18px rgba(60,35,28,.18);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 14px;text-align:center;";
+        el.innerHTML = '<span>🔔 רוצה התראות על הודעות ועדכונים חשובים? בלי הצפה.</span>' +
+          '<button type="button" id="scPushYes" class="btn btn-small">כן, תעדכנו אותי</button>' +
+          '<button type="button" id="scPushNo" class="btn btn-outline btn-small">לא עכשיו</button>';
+        document.body.appendChild(el);
+        if (typeof scRestackBottomBanners === "function") scRestackBottomBanners();
+        function done(){ try { localStorage.setItem(KEY, String(Date.now())); } catch(e){} el.remove(); if (typeof scRestackBottomBanners === "function") scRestackBottomBanners(); }
+        document.getElementById("scPushYes").addEventListener("click", function(){ done(); scEnablePush(); });
+        document.getElementById("scPushNo").addEventListener("click", done);
+      }, 5000);
+    }).catch(function(){});
+  } catch(e){}
+})();
 
 // Both bottom-fixed banners (install-app hint + cookie consent) can in principle want to show
 // at the same time (e.g. a first-time iOS visitor sees both) - since they're both position:
