@@ -2320,6 +2320,31 @@ function jsonLdScriptHtml(data) {
 // שהיא תפתח אותו למנועי חיפוש): description/canonicalUrl/ogImage/jsonLd הם כולם אופציונליים,
 // עם ברירת מחדל סבירה כשלא מועברים - כך שאף קריאה קיימת ל-page() באתר (יש עשרות) לא נשברת,
 // ורק העמודים החשובים ביותר לדירוג (בית, חיפוש, פרופיל עצמאית) מעבירים גרסה מותאמת.
+// חלון שאלה (פעם אחת) לעצמאית/לקוחה קיימות שעוד לא ענו על הצטרפות לרשימת הדיוור. התשובה נשמרת ב-POST /mailing/answer.
+function mailingPromptHtml(session, d) {
+  try {
+    if (!session || session.actAs) return "";
+    const rec = session.role === "customer" ? d.customers.find((c) => c.id === session.id)
+      : session.role === "freelancer" ? d.freelancers.find((f) => f.id === session.id) : null;
+    if (!rec || rec.mailingConsent === true || rec.mailingConsent === false) return "";
+    if (/persona\.shecan\.invalid$/.test(rec.email || "")) return "";
+    const back = mode.currentPath() || "/";
+    return `<div class="sc-modal-overlay" id="scMailPrompt" role="dialog" aria-modal="true" aria-labelledby="scMailTitle">
+  <div class="sc-modal" style="max-width:420px;">
+    <button type="button" class="sc-modal-close" onclick="document.getElementById('scMailPrompt').remove();try{sessionStorage.setItem('scMailSkip','1')}catch(e){}" aria-label="סגירה">✕</button>
+    <h2 id="scMailTitle">💌 רוצה להישאר מעודכנת?</h2>
+    <p>הצטרפי לרשימת הדיוור של SheCan: רק עדכונים על האתר - חידושים, הטבות ושינויים. בלי חפירות, ואפשר להסיר בכל עת בלחיצה אחת.</p>
+    <form method="post" action="/mailing/answer">
+      <input type="hidden" name="back" value="${esc(back)}" />
+      <button class="btn sc-modal-btn" type="submit" name="answer" value="yes">כן, מצטרפת 💛</button>
+      <button class="btn btn-outline btn-small" style="margin-top:10px;" type="submit" name="answer" value="no">לא תודה</button>
+    </form>
+  </div>
+</div>
+<script>try{if(sessionStorage.getItem("scMailSkip")){var m=document.getElementById("scMailPrompt");if(m)m.remove();}}catch(e){}</script>`;
+  } catch (e) { return ""; }
+}
+
 function page({ title, session, body, query, noSidebars, wide, description, canonicalUrl, ogImage, jsonLd, home, catBar }) {
   const d = db.load();
   const searchEngineVisible = d.settings.searchEngineVisible;
@@ -2402,6 +2427,7 @@ ${d.settings.siteBackgroundImageDataUri ? `<style>body::before{content:"";positi
 <body>
 <a href="#main-content" class="skip-link">דלגי לתוכן הראשי</a>
 ${session && session.actAs ? `<div class="sc-actas-bar" role="status" style="background:#2F2A27;color:#fff;padding:8px 12px;text-align:center;font-size:14px;line-height:1.5;"><span>🔧 מצב מנהלת: את פועלת כרגע בתור <b>${esc(session.actAs.label)}</b>. כל פעולה נרשמת בשמה.</span> <form method="post" action="/act-as/stop" style="display:inline;"><button type="submit" style="margin-inline-start:8px;background:#fff;color:#2F2A27;border:0;border-radius:999px;padding:4px 14px;font-weight:700;cursor:pointer;">חזרה למנהלת</button></form></div><form method="post" action="/act-as/stop" class="sc-actas-float" style="position:fixed;left:10px;bottom:84px;z-index:2147483000;margin:0;"><button type="submit" style="background:#2F2A27;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;">🔧 חזרה למנהלת</button></form>` : ""}
+${mailingPromptHtml(session, d)}
 ${nav(session, { home: !!home, catBar: !!catBar, noRail: !!noSidebars })}
 ${favScriptHtml}${NF ? "<script>window.SC_NO_CARD_MODAL=1;</script>" : ""}
 <main id="main-content" tabindex="-1">

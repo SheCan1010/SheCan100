@@ -50,6 +50,7 @@ const ALLOWED_GET = [
   /^\/icons\/[^/]+$/,
   /^\/img\/[a-f0-9]{40}\.[a-z]+$/,
   /^\/signature\.svg$/,
+  /^\/unsubscribe\/[a-f0-9]{32}$/,
   /^\/robots\.txt$/,
   /^\/sitemap\.xml$/,
 ];
@@ -65,7 +66,7 @@ const ACCOUNT_GET = [
 const ACCOUNT_POST = [
   /^\/join$/, /^\/signup$/, /^\/login$/, /^\/forgot-password$/, /^\/reset-password$/,
   /^\/account\/update-name$/, /^\/account\/resend-verification$/,
-  /^\/api\/ai-description$/,
+  /^\/api\/ai-description$/, /^\/mailing\/answer$/,
   /^\/freelancer-dashboard$/, /^\/freelancer-dashboard\/listing\/add$/, /^\/freelancer-dashboard\/listing\/[^/]+$/,
 ];
 function accountsEnabled() { return settings().netfreeAccountsEnabled !== false; }
@@ -81,7 +82,7 @@ function pathAllowed(method, pathname) {
     if (extraPagesEnabled() && EXTRA_GET.some((re) => re.test(pathname)) && pathname !== "/jobs/new") return true;
     return accountsEnabled() && ACCOUNT_GET.some((re) => re.test(pathname));
   }
-  if (method === "POST" && pathname === "/search/ai") return true; // החיפוש החכם - לא תלוי בהרשמה
+  if (method === "POST" && (pathname === "/search/ai" || /^\/(unsubscribe|subscribe)\/[a-f0-9]{32}$/.test(pathname))) return true; // החיפוש החכם - לא תלוי בהרשמה
   if (method === "POST") return accountsEnabled() && ACCOUNT_POST.some((re) => re.test(pathname));
   return false;
 }
