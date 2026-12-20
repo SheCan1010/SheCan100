@@ -70,6 +70,7 @@ const ACCOUNT_POST = [
   /^\/api\/ai-description$/, /^\/mailing\/answer$/,
   /^\/freelancer-dashboard$/, /^\/freelancer-dashboard\/listing\/add$/, /^\/freelancer-dashboard\/listing\/[^/]+$/,
 ];
+function kabbalotEnabled() { return settings().netfreeKabbalotEnabled !== false; }
 function accountsEnabled() { return settings().netfreeAccountsEnabled !== false; }
 
 // update168: דרושות + סיפורי השראה (קריאה בלבד) נפתחו גם בנטפרי לפי בקשה מפורשת. אפשר לכבות מהגדרות נטפרי בניהול
@@ -80,9 +81,11 @@ function extraPagesEnabled() { return settings().netfreeExtraPagesEnabled === tr
 function pathAllowed(method, pathname) {
   if (method === "GET" || method === "HEAD") {
     if (ALLOWED_GET.some((re) => re.test(pathname))) return true;
+    if (pathname === "/kabbalot") return kabbalotEnabled();
     if (extraPagesEnabled() && EXTRA_GET.some((re) => re.test(pathname)) && pathname !== "/jobs/new") return true;
     return accountsEnabled() && ACCOUNT_GET.some((re) => re.test(pathname));
   }
+  if (method === "POST" && /^\/kabbalot\/(take|add-name|report\/[^/]+)$/.test(pathname)) return kabbalotEnabled();
   if (method === "POST" && (pathname === "/search/ai" || /^\/(unsubscribe|subscribe)\/[a-f0-9]{32}$/.test(pathname))) return true; // החיפוש החכם - לא תלוי בהרשמה
   if (method === "POST") return accountsEnabled() && ACCOUNT_POST.some((re) => re.test(pathname));
   return false;
@@ -137,5 +140,5 @@ function sanitizeHtml(html) {
 
 module.exports = {
   runWith, currentPath, isNetfree, hostIsNetfree, pathAllowed, normalizeHost, configuredHosts,
-  accountsEnabled, extraPagesEnabled, brandName, logosOnly, indexable, freelancerVisible, sanitizeHtml, ALLOWED_GET,
+  accountsEnabled, kabbalotEnabled, extraPagesEnabled, brandName, logosOnly, indexable, freelancerVisible, sanitizeHtml, ALLOWED_GET,
 };

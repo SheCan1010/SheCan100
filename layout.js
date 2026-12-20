@@ -370,6 +370,7 @@ function railItems(d, variant) {
     { href: "/search", label: "חיפוש", icon: "search", rail: true, rowHref: "#search", rowId: "scCircSearch" },
     { href: "/deals", label: "הטבות", icon: "gift", rail: true, row: true },
     { href: "/community", label: "קהילה", icon: "people", rail: true, row: true },
+    ...(mode.isNetfree() && mode.kabbalotEnabled() ? [{ href: "/kabbalot", label: "קבלות לזכות", icon: "heart", rail: true, row: true }] : []),
     { href: "/arena", label: "הזירה", icon: "chat", rail: true, row: true },
     { href: "/stories", label: "סיפור השבוע", icon: "book", rail: true, row: true, rowHref: "__story__" },
     { href: "/riddle", label: "החידה השבועית", icon: "riddle", rail: true, row: true },
@@ -387,7 +388,7 @@ function railHtml(d) {
 }
 // שורת העיגולים בדף הבית (למסכים שבהם העמודה הצדדית לא נכנסת)
 function homeCirclesHtml(d, storyHref) {
-  const nfOk = (x) => !mode.isNetfree() || ["/search", "/deals"].includes(x.href) || (mode.extraPagesEnabled() && ["/jobs", "/stories"].includes(x.href));
+  const nfOk = (x) => !mode.isNetfree() || ["/search", "/deals", "/kabbalot"].includes(x.href) || (mode.extraPagesEnabled() && ["/jobs", "/stories"].includes(x.href));
   return railItems(d, "row").filter((x) => (x.row || x.rowId) && nfOk(x)).map((x) => {
     const href = x.rowHref === "__story__" ? (storyHref || "/stories") : (x.rowHref || x.href);
     return `<a class="sc-h3-c" href="${href}"${x.rowId ? ` id="${x.rowId}"` : ""}><span class="sc-h3-ring">${railIcon(x.icon, 38)}</span><span class="sc-h3-clabel">${x.label}</span></a>`;
@@ -428,6 +429,9 @@ function nav(session, opts) {
   } else if (session && session.role === "influencer") {
     rightFirst = `<a class="nav-link" href="/freelancer-dashboard" title="אזור אישי">אזור אישי</a>`;
     right = `<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
+  } else if (session && session.role === "dressmanager") {
+    rightFirst = `<a class="nav-link" href="/dresses/manage" title="ניהול השמלות">👗 ניהול השמלות</a>`;
+    right = `<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
   } else if (session && session.role === "admin") {
     rightFirst = `<a class="nav-link" href="/admin" title="ניהול">ניהול${pendingBadge(pendingAdminCount())}</a>`;
     right = `<a class="nav-link" href="/logout">🚪 התנתקות</a>`;
@@ -465,6 +469,7 @@ function nav(session, opts) {
   if (session && session.role === "customer") { myHref = "/account"; myLabel = "אזור אישי"; }
   else if (session && (session.role === "freelancer" || session.role === "influencer")) { myHref = "/freelancer-dashboard"; myLabel = "אזור אישי"; }
   else if (session && session.role === "admin") { myHref = "/admin"; myLabel = "ניהול"; }
+  else if (session && session.role === "dressmanager") { myHref = "/dresses/manage"; myLabel = "השמלות שלי"; }
   const favCustomerRec = (!NFN && session && session.role === "customer") ? d.customers.find((c) => c.id === session.id) : null;
   const favHref = favCustomerRec ? "/account#favorites" : "/login";
   const favCount = favCustomerRec ? (favCustomerRec.favorites || []).length : 0;
@@ -472,7 +477,7 @@ function nav(session, opts) {
         <a href="/">🏠 דף הבית</a>
         <a href="/search">🔍 חיפוש</a>
         <a href="/deals">🎁 ${NFN ? "הטבות" : "הטבות SheCan"}</a>
-        ${NFN ? `${mode.extraPagesEnabled() ? `<a href="/jobs">💼 דרושות</a><a href="/stories">סיפורי השראה</a>` : ""}<a href="/about">אודות</a>` : `<a href="/jobs">💼 דרושות</a>
+        ${NFN ? `${mode.kabbalotEnabled() ? `<a href="/kabbalot">🕊️ קבלות לזכות</a>` : ""}${mode.extraPagesEnabled() ? `<a href="/jobs">💼 דרושות</a><a href="/stories">סיפורי השראה</a>` : ""}<a href="/about">אודות</a>` : `<a href="/jobs">💼 דרושות</a>
         <a href="/stories">📖 סיפורי השראה</a>
         <div class="sc-mm-label">קהילה</div>
         <a href="/community">👥 קהילת SheCan${communityBadge}</a>
@@ -4142,14 +4147,7 @@ function scClosePreview(){
 }
 function scConfirmJoinSubmit(){
   var form = document.getElementById("scJoinForm");
-  if (!form) return;
-  // (תיקון הרשמות) form.submit() מדלג על בדיקת שדות החובה של הדפדפן, ולכן מי שאישרה מתוך התצוגה
-  // המוקדמת בלי לסמן את תיבות האישור (או בלי מייל) נדחתה בשרת. סוגרים את התצוגה ושולחים כמו לחיצה
-  // רגילה על "הרשמה", כך שהדפדפן מסמן לה בדיוק מה חסר לפני השליחה.
-  scClosePreview();
-  if (form.requestSubmit) { form.requestSubmit(); return; }
-  if (form.reportValidity && !form.reportValidity()) return;
-  form.submit();
+  if (form) form.submit();
 }
 function scRevealCoupon(id, btn, listingId){
   var el = document.getElementById(listingId ? ("scCoupon-" + id + "-" + listingId) : ("scCoupon-" + id));
