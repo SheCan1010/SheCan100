@@ -1619,8 +1619,15 @@ form .field{margin-bottom:6px;}
 .sc-drv-ad{width:100%;margin:24px 0 0;padding:0;line-height:0;text-align:center;}
 .sc-drv-ad a,.sc-drv-ad div{display:block;}
 .sc-drv-ad img{display:block;width:100%;height:auto;max-height:170px;object-fit:cover;border-radius:0;}
-.sc-drv-links{display:flex;flex-wrap:wrap;background:#F3EDE8;line-height:1.4;}
-.sc-drv-ad .sc-drv-links a.sc-drv-save{display:block;flex:1 1 260px;padding:8px 12px;background:transparent;color:#7C5E54;font-size:13px;font-weight:bold;text-decoration:underline;text-align:center;}
+.sc-drv-media{position:relative;}
+@media (max-width:720px){.sc-drv-ad a.sc-drv-pill{left:5px;bottom:5px;padding:3px 8px;font-size:10.5px;}}
+.sc-drv-ad a.sc-drv-pill{position:absolute;left:8px;bottom:8px;display:inline-block;padding:5px 10px;line-height:1.3;background:rgba(255,255,255,.92);color:#5b463f;font-size:12px;font-weight:bold;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.3);text-decoration:none;}
+.sc-drv-links{background:#F3EDE8;line-height:1.4;text-align:center;}
+.sc-adv-link{display:block;padding:7px 10px;color:#7C5E54;font-size:12.5px;font-weight:bold;text-align:center;line-height:1.7;}
+.sc-adv-link a{display:inline-block;color:#7C5E54;text-decoration:underline;white-space:nowrap;}
+
+.sc-extad .sc-adv-link{background:#F3EDE8;padding:6px 8px;font-size:12px;}
+.sc-extad-fit .sc-extad-m .sc-adv-link{padding:4px 8px;}
 .sc-drv-ph{display:block;padding:14px;text-align:center;line-height:1.5;border:2px dashed #C9B3A8;color:#9A8278;font-size:13px;margin:24px 10px 0;border-radius:10px;}
 /* --- דף הבית --- */
 .sc-h4-search{max-width:640px;margin:20px auto 0;}
@@ -2190,7 +2197,25 @@ function extAdsFor(d, slot) {
   }
   return pick((sl) => sl === slot);
 }
-function extAdHtml(a, cls) {
+// קישור "לפרסום מודעה" - מייל ליצירת קשר (עובד גם בנטפרי); אם אין מייל מוגדר: דף "צרי קשר" באתר הרגיל, ובנטפרי לא מוצג.
+function advLinkHtml(d, cls) {
+  const ce = String((d.settings && d.settings.contactEmail) || "").trim();
+  const nf = mode.isNetfree();
+  const mailHref = ce ? `mailto:${ce}?subject=${encodeURIComponent("פרסום מודעה ב-SheCan")}` : (nf ? "" : "/contact");
+  let wa = String((d.settings && d.settings.adsWhatsapp) || "").replace(/[^0-9+]/g, "");
+  if (/^0\d{8,9}$/.test(wa)) wa = "972" + wa.slice(1);
+  wa = wa.replace(/^\+/, "");
+  const waHref = /^\d{9,15}$/.test(wa) ? `https://wa.me/${wa}?text=${encodeURIComponent("היי, אשמח לפרטים על פרסום מודעה ב-SheCan")}` : "";
+  if (!mailHref && !waHref) return "";
+  const label = "📣 לפרסום מודעה - לחצי כאן";
+  // אפשרות אחת בלבד: קישור ישיר. שתיים: לחיצה אחת פותחת חלון קטן עם הבחירה (מייל / וואטסאפ).
+  if (!(mailHref && waHref)) {
+    const only = mailHref || waHref;
+    return `<div class="sc-adv-link ${cls || ""}"><a href="${esc(only)}"${waHref && !mailHref ? ' target="_blank" rel="noopener"' : ""}>${label}</a></div>`;
+  }
+  return `<div class="sc-adv-link ${cls || ""}"><a href="${esc(mailHref)}" data-mail="${esc(mailHref)}" data-wa="${esc(waHref)}" onclick="return scOpenAdvChoice(this)">${label}</a></div>`;
+}
+function extAdHtml(a, cls, advHtml) {
   const src = imgSrc(a.img);
   if (!src) return "";
   const media = a.type === "video"
@@ -2198,19 +2223,19 @@ function extAdHtml(a, cls) {
     : `<img src="${esc(src)}" alt="${esc(a.alt || "מודעה")}" loading="lazy" onerror="var e=this.closest('.sc-extad');if(e)e.style.display='none';" />`;
   const tel = /^[0-9+*#]{3,20}$/.test(a.phone || "") ? a.phone : "";
   const inner = tel ? `<a href="tel:${esc(tel)}" aria-label="חיוג מהיר">${media}</a>` : (a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener sponsored">${media}</a>` : media);
-  return `<div class="sc-extad ${cls}">${inner}<span class="sc-extad-tag">מודעה</span></div>`;
+  return `<div class="sc-extad ${cls}">${inner}<span class="sc-extad-tag">מודעה</span>${advHtml || ""}</div>`;
 }
 // כמה מודעות באותו מקום - מוצגת אחת בכל פעם ומתחלפת כל כמה שניות (וידאו מתנגן בלי קול, בלופ, רק כשהוא מוצג).
 const EXT_AD_ROTATE_JS = `<script>(function(){var s=document.currentScript,c=s&&s.previousElementSibling;if(!c)return;var it=[].slice.call(c.querySelectorAll(".sc-extad"));function play(el,on){var v=el.querySelector("video");if(!v)return;try{if(on){v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();}catch(e){}}if(it.length<2){if(it[0])play(it[0],true);return;}var i=0;it.forEach(function(e,k){e.style.display=k?"none":"";});play(it[0],true);if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;setInterval(function(){if(document.hidden)return;play(it[i],false);it[i].style.display="none";i=(i+1)%it.length;it[i].style.display="";play(it[i],true);},9000);})();</script>`;
 function extAdsSideHtml(d, side) {
   const ads = extAdsFor(d, side);
-  return ads.length ? `<div class="sc-extad-stack">${ads.map((a) => extAdHtml(a, "sc-extad-side")).join("")}</div>${EXT_AD_ROTATE_JS}` : "";
+  return ads.length ? `<div class="sc-extad-stack">${ads.map((a) => extAdHtml(a, "sc-extad-side", advLinkHtml(d, "sc-adv-side"))).join("")}</div>${EXT_AD_ROTATE_JS}` : "";
 }
 // עמודות מודעות חיצוניות בשולי המסך (מסכים רחבים, מעל 1600px) - נפרדות לגמרי מכרטיסי העסקים. מנהלת מחוברת רואה מסגרת "מקום פנוי".
 function extAdsEdgeHtml(d, side, isAdmin) {
   const ads = extAdsFor(d, side);
   const inner = ads.length
-    ? `<div class="sc-extad-edgebox">${ads.map((a) => extAdHtml(a, "sc-extad-edge-ad")).join("")}</div>${EXT_AD_ROTATE_JS}`
+    ? `<div class="sc-extad-edgebox">${ads.map((a) => extAdHtml(a, "sc-extad-edge-ad", advLinkHtml(d, "sc-adv-side"))).join("")}</div>${EXT_AD_ROTATE_JS}`
     : (isAdmin ? `<a class="sc-extad-ph" href="/admin#ext-ads">מקום פנוי למודעה חיצונית<br><b>${side === "right" ? "שול ימין" : "שול שמאל"}</b><br>מומלץ 400×800<br><span>(רק את רואה את זה)</span></a>` : "");
   return inner ? `<aside class="sc-edge sc-edge-${side}" aria-label="מודעות">${inner}</aside>` : "";
 }
@@ -2226,7 +2251,7 @@ function extAdsMobileHtml(d) {
     const seen = new Set();
     ads = [...extAdsFor(d, "right"), ...extAdsFor(d, "left")].filter((a) => { const k = a.id || a.img; if (seen.has(k)) return false; seen.add(k); return true; });
   }
-  return ads.length ? `<div class="sc-extad-mob${fit ? " sc-extad-fit" : ""}"><div class="sc-extad-mobbox">${ads.map((a) => extAdHtml(a, "sc-extad-m")).join("")}</div>${EXT_AD_ROTATE_JS}</div>` : "";
+  return ads.length ? `<div class="sc-extad-mob${fit ? " sc-extad-fit" : ""}"><div class="sc-extad-mobbox">${ads.map((a) => extAdHtml(a, "sc-extad-m", advLinkHtml(d, "sc-adv-side"))).join("")}</div>${EXT_AD_ROTATE_JS}</div>` : "";
 }
 function homeExtAdHtml(d) {
   const ads = extAdsFor(d, "home");
@@ -2438,7 +2463,7 @@ ${mainHtml}
 </div>
 </main>
 ${(!NF && !d.settings.driversAdDataUri && session && session.role === "admin") ? `<a class="sc-drv-ph" href="/admin">מקום פנוי למודעת הדרייברים (פס רחב על כל תחתית האתר, מומלץ 1600×160) - להעלאה בניהול. (רק את רואה את זה)</a>` : ""}
-${(d.settings.driversAdDataUri) ? (() => { const tel = /^[0-9+*#]{3,20}$/.test(d.settings.driversAdPhone || "") ? d.settings.driversAdPhone : ""; const href = tel ? `tel:${tel}` : (d.settings.driversAdLink || ""); const attrs = tel ? `href="${esc(href)}" aria-label="חיוג מהיר"` : `href="${esc(href)}" target="_blank" rel="noopener sponsored"`; return `<div class="sc-drv-ad"><${href ? "a " + attrs : "div"}><img src="${esc(d.settings.driversAdDataUri)}" alt="מודעה - דרייברים" loading="lazy" /></${href ? "a" : "div"}>${(() => { const ce = String(d.settings.contactEmail || "").trim(); const advHref = ce ? `mailto:${ce}?subject=${encodeURIComponent("פרסום מודעה ב-SheCan")}` : (NF ? "" : "/contact"); const advLink = advHref ? `<a class="sc-drv-save sc-drv-adv" href="${esc(advHref)}">📣 לפרסום מודעה באתר - לחצי כאן</a>` : ""; const saveLink = tel ? `<a class="sc-drv-save" href="/drivers.vcf">💾 לחצי לשמירת הדרייבר באנשי קשר - למקרה הצורך</a>` : ""; return (saveLink || advLink) ? `<div class="sc-drv-links">${saveLink}${advLink}</div>` : ""; })()}</div>`; })() : ""}
+${(d.settings.driversAdDataUri) ? (() => { const tel = /^[0-9+*#]{3,20}$/.test(d.settings.driversAdPhone || "") ? d.settings.driversAdPhone : ""; const href = tel ? `tel:${tel}` : (d.settings.driversAdLink || ""); const attrs = tel ? `href="${esc(href)}" aria-label="חיוג מהיר"` : `href="${esc(href)}" target="_blank" rel="noopener sponsored"`; return `<div class="sc-drv-ad"><div class="sc-drv-media"><${href ? "a " + attrs : "div"}><img src="${esc(d.settings.driversAdDataUri)}" alt="מודעה - דרייברים" loading="lazy" /></${href ? "a" : "div"}>${tel ? `<a class="sc-drv-pill" href="/drivers.vcf">💾 שמרי את המספר באנשי קשר</a>` : ""}</div>${(() => { const a = advLinkHtml(d, "sc-adv-drv"); return a ? `<div class="sc-drv-links">${a}</div>` : ""; })()}</div>`;})() : ""}
 ${footer()}
 <div class="sc-lightbox-overlay" id="scLightbox" onclick="scCloseLightbox(event)" role="dialog" aria-label="תצוגת תמונה מוגדלת" aria-modal="true">
   <button type="button" class="sc-lightbox-nav sc-lightbox-prev" id="scLightboxPrev" onclick="scLightboxStep(event,1)" style="display:none;" aria-label="התמונה הקודמת">›</button>
@@ -3451,6 +3476,31 @@ if (SC_LOGGED_IN && SC_WANTS_PUSH && "serviceWorker" in navigator && "PushManage
     }).catch(function(){});
   } catch(e){}
 })();
+
+// "לפרסום מודעה - לחצי כאן": לחיצה אחת פותחת חלון קטן עם שתי אפשרויות (וואטסאפ / מייל). בלי JS הקישור עצמו פותח את המייל.
+function scOpenAdvChoice(a){
+  try {
+    var old = document.getElementById("scAdvChoice"); if (old) old.remove();
+    var mail = a.getAttribute("data-mail"), wa = a.getAttribute("data-wa");
+    var ov = document.createElement("div");
+    ov.id = "scAdvChoice"; ov.className = "sc-modal-overlay"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="sc-modal" style="max-width:380px;text-align:center;">' +
+      '<button type="button" class="sc-modal-close" aria-label="סגירה">✕</button>' +
+      '<h2>📣 לפרסום מודעה באתר</h2>' +
+      '<p>איך נוח לך ליצור איתנו קשר?</p>' +
+      '<a class="btn sc-modal-btn" style="display:block;margin-top:8px;" target="_blank" rel="noopener" id="scAdvWa">💬 בוואטסאפ</a>' +
+      '<a class="btn btn-outline sc-modal-btn" style="display:block;margin-top:10px;" id="scAdvMail">✉️ במייל</a>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.getElementById("scAdvWa").href = wa;
+    document.getElementById("scAdvMail").href = mail;
+    var close = function(){ ov.remove(); };
+    ov.querySelector(".sc-modal-close").addEventListener("click", close);
+    ov.addEventListener("click", function(e){ if (e.target === ov) close(); });
+    ov.querySelectorAll("a").forEach(function(x){ x.addEventListener("click", function(){ setTimeout(close, 300); }); });
+    return false;
+  } catch(e) { return true; }
+}
 
 // Both bottom-fixed banners (install-app hint + cookie consent) can in principle want to show
 // at the same time (e.g. a first-time iOS visitor sees both) - since they're both position:
