@@ -1624,9 +1624,9 @@ form .field{margin-bottom:6px;}
 .sc-drv-ad a.sc-drv-pill{position:absolute;left:8px;bottom:8px;display:inline-block;padding:5px 10px;line-height:1.3;background:rgba(255,255,255,.92);color:#5b463f;font-size:12px;font-weight:bold;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.3);text-decoration:none;}
 .sc-drv-links{background:#F3EDE8;line-height:1.4;text-align:center;}
 .sc-adv-link{display:block;padding:7px 10px;color:#7C5E54;font-size:12.5px;font-weight:bold;text-align:center;line-height:1.7;}
-.sc-adv-link a{display:inline-block;color:#7C5E54;text-decoration:underline;white-space:nowrap;}
+.sc-adv-link a{display:inline-block;max-width:100%;box-sizing:border-box;color:#7C5E54;text-decoration:underline;white-space:normal;overflow-wrap:anywhere;}
 
-.sc-extad .sc-adv-link{background:#F3EDE8;padding:6px 8px;font-size:12px;}
+.sc-extad .sc-adv-link{background:#F3EDE8;padding:6px 6px;font-size:11.5px;line-height:1.45;}
 .sc-extad-fit .sc-extad-m .sc-adv-link{padding:4px 8px;}
 .sc-drv-ph{display:block;padding:14px;text-align:center;line-height:1.5;border:2px dashed #C9B3A8;color:#9A8278;font-size:13px;margin:24px 10px 0;border-radius:10px;}
 /* --- דף הבית --- */
