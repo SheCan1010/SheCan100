@@ -4142,7 +4142,14 @@ function scClosePreview(){
 }
 function scConfirmJoinSubmit(){
   var form = document.getElementById("scJoinForm");
-  if (form) form.submit();
+  if (!form) return;
+  // (תיקון הרשמות) form.submit() מדלג על בדיקת שדות החובה של הדפדפן, ולכן מי שאישרה מתוך התצוגה
+  // המוקדמת בלי לסמן את תיבות האישור (או בלי מייל) נדחתה בשרת. סוגרים את התצוגה ושולחים כמו לחיצה
+  // רגילה על "הרשמה", כך שהדפדפן מסמן לה בדיוק מה חסר לפני השליחה.
+  scClosePreview();
+  if (form.requestSubmit) { form.requestSubmit(); return; }
+  if (form.reportValidity && !form.reportValidity()) return;
+  form.submit();
 }
 function scRevealCoupon(id, btn, listingId){
   var el = document.getElementById(listingId ? ("scCoupon-" + id + "-" + listingId) : ("scCoupon-" + id));

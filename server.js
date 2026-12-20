@@ -556,8 +556,12 @@ function regLogAdminPanelHtml(d) {
   const rows = (d.joinLog || []).slice(0, 80);
   const fmt = (iso) => { try { return new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return iso; } };
   const okCount = rows.filter((r) => String(r.outcome).startsWith("✅")).length;
+  // (תיקון הרשמות) ספירה שמשקפת נשים שבאמת לא הצליחו: לא סופרים בוטים שנחסמו, שורות מידע
+  // ("הרשמה חוזרת אחרי דחייה") ומי שכבר רשומה ופשוט ניסתה שוב.
+  const isNoise = (o) => /חשד לבוט|הרשמה חוזרת אחרי דחייה|כבר יש|כבר אצלנו/.test(String(o));
+  const realFail = rows.filter((r) => !String(r.outcome).startsWith("✅") && !isNoise(r.outcome)).length;
   return `<div class="panel" id="reg-log">
-    <h3>🧾 יומן הרשמות (${rows.length ? `${okCount} הצליחו מתוך ${rows.length} אחרונות` : "עדיין ריק"})</h3>
+    <h3>🧾 יומן הרשמות (${rows.length ? `${okCount} הצליחו, ${realFail} נתקעו באמת, מתוך ${rows.length} אחרונות` : "עדיין ריק"})</h3>
     <p class="muted" style="font-size:13px;">כל ניסיון הרשמה (עצמאית/לקוחה) והתוצאה שלו - כך רואים למה מישהי "לא מופיעה". מי שנרשמה בהצלחה מחכה ב"מחכות לאישור שלך". היומן מתחיל לצבור מרגע העדכון הזה.</p>
     ${rows.length ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13.5px;"><tr style="text-align:right;"><th>מתי</th><th>סוג</th><th>מייל</th><th>תוצאה</th></tr>${rows.map((r) => `<tr style="border-top:1px solid #eee;"><td style="white-space:nowrap;">${esc(fmt(r.t))}</td><td>${esc(r.kind)}</td><td dir="ltr" style="text-align:right;">${esc(r.email || "-")}</td><td>${esc(r.outcome)}</td></tr>`).join("")}</table></div>` : ""}
   </div>`;
